@@ -1,0 +1,10 @@
+node_modules/
+_site/
+checks/
+Rachel-Li-Portfolio-Prototype.html
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

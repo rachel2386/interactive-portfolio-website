@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171823">
+  <meta name="description" content="Rachel Li — Senior Game Designer. A journey through AAA VR, emotional indie games, and playful experiments.">
+  <title>Rachel Li — A journey through play</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/stations.css">
+  <link rel="stylesheet" href="assets/journey.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <button class="identity" id="home" aria-label="Rachel Li, return to welcome"><span class="monogram">rl<span>✳</span></span><span>RACHEL LI<small>GAME DESIGNER</small></span></button>
+    <a class="contact-link" href="mailto:rqxli2386@gmail.com">Say hello <span>↗</span></a>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="journey" aria-label="Interactive portfolio journey">
+      <div class="scene-wrap"><canvas id="road-scene" width="1280" height="720" aria-hidden="true"></canvas><div class="scene-shade"></div></div>
+      <div class="journey-top"><span><i class="live-dot"></i> A JOURNEY THROUGH PLAY</span><button id="motion" aria-pressed="false" aria-label="Pause scenery animation">Ⅱ <span>Pause scenery</span></button></div>
+      <div id="journey-content"></div>
+      <section id="route-signpost" aria-label="Roadside directions" hidden></section>
+      <canvas id="car-scene" aria-hidden="true"></canvas>
+      <div id="ink-transition" aria-hidden="true" hidden></div>
+      <div id="route-bar" aria-label="Car dashboard">
+        <section class="trip-computer" aria-label="Trip computer">
+          <div class="lcd-screen"><time id="dash-clock"></time><div class="trip-status"><span id="radio-status">ENGINE OFF</span><span id="radio-line">READY WHEN YOU ARE</span></div><div class="trip-environment"><span><span id="location-icon" aria-hidden="true">⌂</span> <b id="dash-location">Driveway</b></span><span><span id="weather-icon" aria-hidden="true">☀</span> <b id="dash-weather">Clear</b></span></div></div>
+          <span class="computer-label">LOCAL TIME · ROAD CONDITIONS</span>
+        </section>
+        <section class="steering-console" aria-label="Steering wheel">
+          <div class="steering-wheel" aria-hidden="true"><svg viewBox="0 0 240 240"><defs><linearGradient id="wheel-metal" x2="0" y2="1"><stop stop-color="#817b6c"/><stop offset="1" stop-color="#353a38"/></linearGradient></defs><circle cx="120" cy="120" r="102" fill="#141a17" stroke="#080c0c" stroke-width="25"/><circle cx="120" cy="120" r="101" fill="none" stroke="#4e5147" stroke-width="17"/><circle cx="120" cy="120" r="101" fill="none" stroke="#8c8163" stroke-width="2"/><path d="M22 103 104 111 112 215h16l8-104 82-8v23l-80 16h-36l-80-16Z" fill="url(#wheel-metal)" stroke="#151b18" stroke-width="4"/><ellipse cx="120" cy="120" rx="31" ry="25" fill="#3a4239" stroke="#958463" stroke-width="2"/><text x="120" y="127" text-anchor="middle" fill="#cfc2a0" font-family="Georgia,serif" font-size="23" font-style="italic">rl</text></svg></div>
+        </section>
+        <section class="keepsake-console" aria-label="Project keepsake compartments"><div class="keepsake-header"><span>COLLECTED ALONG THE WAY</span><span id="progress">0 / 4</span></div><div id="souvenirs" aria-label="Collected project souvenirs"></div></section>
+        <button id="work-view" class="travel-guide" aria-label="Open the Travel Guide — browse the classic portfolio"><span class="guide-edition">RACHEL LI</span><strong>TRAVEL<br>GUIDE</strong><span class="guide-cover-road" aria-hidden="true">↝</span><small>Browse all stops ↗</small></button>
+        <div class="dashboard-route"><span class="route-origin">START</span><div class="route-track"><div id="route-stops" class="route-stops" aria-label="Journey timeline"></div><div id="route-car" role="img" aria-label="Car parked at the starting point"><svg viewBox="0 0 64 26" aria-hidden="true"><path d="m8 9 9-7h27l9 7 6 2v10H5V11Z" fill="#d5c69b" stroke="#181e19" stroke-width="2"/><path d="m20 5-5 7h33l-7-7Z" fill="#496459"/><path d="M30 4v9" stroke="#d5c69b" stroke-width="2"/><circle cx="16" cy="21" r="4" fill="#19231e" stroke="#a99972" stroke-width="2"/><circle cx="48" cy="21" r="4" fill="#19231e" stroke="#a99972" stroke-width="2"/></svg></div></div></div>
+      </div>
+      <div class="drive-note" id="drive-note"><span>↳</span> The car drives itself. You choose the way.</div>
+      <div class="arrival-toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+    <section id="work" hidden aria-labelledby="work-title">
+      <div class="guide-masthead"><span>THE SCENIC ROUTE · A FIELD GUIDE TO RACHEL’S WORK</span><button id="journey-view">Close guide · back to the car ↩</button></div>
+      <div class="work-intro"><div><p class="eyebrow">YOUR COMPANION FOR THE ROAD</p><h1 id="work-title">The Travel Guide.<br><em>Every stop has a story.</em></h1></div><div><p>I’m Rachel, a Senior Game Designer working across AAA VR, independent games, and playful experiments.</p><p>Browse the places we can visit. Read a little, stay a while, or return to the car whenever you’re ready.</p><a href="https://rachelqxl.wixsite.com/home" target="_blank" rel="noopener noreferrer">About me & résumé ↗</a></div></div>
+      <div class="work-toolbar"><span>PLACES TO DISCOVER <small>01 — 04</small></span><div id="filters" role="group" aria-label="Filter projects"></div></div>
+      <div id="project-grid"></div>
+      <footer class="work-footer"><p>Have something in mind?<br><a href="mailto:rqxli2386@gmail.com">Let’s make something memorable. ↗</a></p><button class="text-button" id="back-road">Take the scenic route →</button></footer>
+    </section>
+  </main>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="open-guide"><button id="close-guide" aria-label="Close the Travel Guide">×</button><header class="guide-masthead"><svg class="guide-emblem" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3 52 12v26L30 57 8 38V12Z" fill="#596647" stroke="#a3a779" stroke-width="2"/><path d="m15 35 9-18 8 14 5-9 10 15H15Z" fill="#d9d5ac"/><path d="M28 51c-10-9 12-10 3-19" stroke="#f5e8bf" stroke-width="3" fill="none"/><circle cx="39" cy="16" r="4" fill="#e5bc7b"/></svg><div><p class="guide-kicker">THE SCENIC ROUTE · VISITOR’S FIELD NOTES</p><h2 id="guide-title">A field guide to curious worlds.</h2></div></header><div class="guide-map"><span class="guide-map-label">FOUR HABITATS · FOUR KEEPSAKES</span><svg viewBox="0 0 640 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 57q80-53 151-18t140 3 150 9 199-23v52H0Z" fill="#bdc4a1"/><path d="M0 76q83-24 148-9t152-3 172-10 168 4v22H0Z" fill="#9fae85"/><path d="M29 70c87-53 149 23 218-14S381 8 435 43s116 26 170-9" fill="none" stroke="#f7ecd0" stroke-width="9"/><path d="M29 70c87-53 149 23 218-14S381 8 435 43s116 26 170-9" fill="none" stroke="#898b65" stroke-width="1" stroke-dasharray="5 6"/><g fill="#677752" stroke="#eee5bc" stroke-width="2"><circle cx="79" cy="51" r="7"/><circle cx="247" cy="56" r="7"/><circle cx="431" cy="41" r="7"/><circle cx="589" cy="42" r="7"/></g><path d="m310 57 16-36 16 36m-23 0 18-46 21 46" fill="#75865e"/><path d="M529 42V21l11-7 12 7v21m-18-2V28h12v12" fill="#a28679"/></svg></div><div id="guide-entries"></div><footer><span>Look closely. Collect a little of each world.</span><button id="guide-browse">Browse all projects ↗</button></footer></div></dialog>
+  <dialog id="project-dialog" aria-labelledby="detail-title"><div class="detail-top"><span>PROJECT FIELD NOTES</span><button id="close-detail" aria-label="Close project details">Close <span>×</span></button></div><div id="detail-body"></div></dialog>
+  <script src="assets/scene.js"></script>
+  <script src="assets/caught-room.js"></script>
+  <script src="assets/stations.js"></script>
+  <script src="assets/ink.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
