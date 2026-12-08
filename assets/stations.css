@@ -622,14 +622,19 @@
 }
 
 .station-dialogue-popup {
-  width: min(266px, calc(100% - 24px));
+  width: min(310px, calc(100% - 24px));
+  overflow: visible;
 }
 
 .station-dialogue-popup .station-popover-content {
+  max-height: none;
+  overflow: visible;
   padding: 12px 42px 12px 14px;
 }
 
 .station-dialogue-popup .station-popover-content p {
+  margin: 0;
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.4;
 }

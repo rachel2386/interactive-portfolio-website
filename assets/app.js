@@ -47,7 +47,7 @@ const projects = [
   {id:'experiments',title:'The Experimental Detours',short:'Experiments',date:'Ongoing',category:'Experiments',route:'Prototypes & unusual interactions',routeNote:'Creative coding · alternative controllers · VR',icon:'spark',souvenir:'A pocket of possibilities',slot:'hang',scene:'experiments',art:'#5b796d',role:'Designer & Prototyper · varies by project',platform:'Unity · VR · physical computing',url:'https://rachelqxl.wixsite.com/home#prototypes',
    intro:'Follow a question. See where it goes.',quote:'“The detours are part of the journey. I use small prototypes to explore new feelings, unfamiliar inputs, and unexpected ways to play.”',
    summary:'A collection of explorations into game feel, emotional systems, real-time graphics, and alternative interfaces.',
-   contributions:['Uprooted — co-designed and prototyped interactions about immigrant workers.','Vampire Simulation — co-designed and prototyped experimental VR mechanics.','Realistic Plant-Growing Simulator — a solo exploration of observation and waiting.'],
+   contributions:[],
    caseTitle:'A space for questions',caseText:'These experiments explore what interactions can express. The full archive also includes alternative-controller games, visual puzzles, and real-time graphics explorations. This stop groups those smaller projects into one detour; the archive contains their individual pages.',mediaTitle:'Explore the experiment archive',mediaText:'Browse prototypes, technical explorations, and emotion-driven systems on the existing portfolio.'}
 ];
 const experimentDetails={
@@ -77,6 +77,23 @@ for(const [id,title,summary,role,platform,url,contribution,caseText,pictureType,
 for(const p of [...projects,...Object.values(experimentDetails)]){
  const source=window.portfolioSources?.[p.id];
  if(source){Object.assign(p,source);delete p.video;}
+}
+// Keep the stop overview in sync with the complete, source-verified experiment pool.
+const experimentBriefs={
+ secretbase:'A short visual narrative puzzle made in 48 hours, where changing image exposure reveals hidden clues.',
+ myecho:'An interactive mountain simulation that echoes the visitor’s voice, expressing a longing for escape during isolation.',
+ double:'A walking simulator exploring the awkwardness and social anxiety of introverted life.',
+ ihateyou:'A voice-controlled, two-player LAN chase between a virus and a white blood cell.',
+ realtime:'A collection of real-time graphics experiments exploring portals, procedural generation, shaders, flocking, and VR interaction.',
+ cleanup:'A 3D game-jam experiment that turns the urge to keep a space clean into playful interactions.',
+ goodday:'A short adventure about meeting your sugar daddy in a Vietnamese rice-field-themed casino.'
+};
+projects.find(p=>p.id==='experiments').projectOverviews=Object.values(experimentDetails).map(p=>({
+ id:p.id,title:p.title,brief:experimentBriefs[p.id]||p.summary,platform:p.platform
+}));
+function contributionList(p){
+ if(p.projectOverviews)return `<ul class="experiment-overviews">${p.projectOverviews.map(item=>`<li data-overview-project="${item.id}"><strong>${item.title}</strong> — ${item.brief}<span class="overview-tools">${item.platform}</span></li>`).join('')}</ul>`;
+ return `<ul>${p.contributions.map(t=>`<li>${t}</li>`).join('')}</ul>`;
 }
 window.experimentCatalog=Object.values(experimentDetails).map(p=>({id:p.id,title:p.title,text:p.summary,pictureType:p.pictureType||({plant:'plant',secretbase:'crt'}[p.id])}));
 const previewTags={
@@ -326,7 +343,8 @@ function travel(id,direction){
  if(returnToCar(()=>travel(id,direction)))return;
  if(mode!=='journey')setMode('journey');stowGuide();cancelTravel();const token=travelToken;
  itinerary.push(id);junctionOffset=0;
- departureId=current;const duration=9000;
+ // Keep the existing tunnel timing; the house only needs a brief final settle.
+ departureId=current;const duration=id==='nothing'?6900:9000;
  screen='travel';current=p.id;$('#journey').dataset.station='';scene.travel?.(p.scene,duration,direction||'straight');$('#drive-note').hidden=true;radio('DRIVING','→ '+places[id].name);
  $('#route-bar').style.setProperty('--steer-duration','3.4s');
  $('#route-bar').dataset.turn=direction||'straight';moveRouteCar(id,motion?duration:0);
@@ -375,7 +393,7 @@ guideDialog.addEventListener('click',e=>{if(e.target===guideDialog){const r=guid
 function openProject(id){
  const p=getProject(id);if(!p)return;lastFocus=document.activeElement;if(mode==='journey'&&!visited.has(p.stationId||p.id))collect(getProject(p.stationId||p.id));
  hideDirections();
- $('#detail-body').innerHTML=`<article class="detail-content"><div class="detail-heading"><div><p class="eyebrow">${p.category.toUpperCase()} / ${p.date}</p><h1 id="detail-title">${p.title}</h1></div>${icon(p.icon,p.souvenir)}</div><p class="detail-summary">${p.summary}</p>${projectPhotos(p)}<div class="detail-meta"><div><span>MY ROLE</span>${p.role}</div><div><span>PLATFORM & TOOLS</span>${p.platform}</div><div><span>PROJECT PERIOD</span>${p.date}</div></div><div class="detail-columns"><section><h2>What I brought to the project</h2><ul>${p.contributions.map(t=>`<li>${t}</li>`).join('')}</ul></section></div>${projectMedia(p)}<div class="detail-bottom"><a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.sourceLabel || (p.playUrl ? "Project on my portfolio" : p.id === "goodday" ? "Game page on itch.io" : "Source & full case study: my existing portfolio")} ↗</a><button class="primary dark" data-action="detail-next">${mode==='work'?'Back to the Travel Guide':skyCommitted?'Back to the clouds':'Back to the roadside'} <span>→</span></button></div></article>`;
+ $('#detail-body').innerHTML=`<article class="detail-content"><div class="detail-heading"><div><p class="eyebrow">${p.category.toUpperCase()} / ${p.date}</p><h1 id="detail-title">${p.title}</h1></div>${icon(p.icon,p.souvenir)}</div><p class="detail-summary">${p.summary}</p>${projectPhotos(p)}<div class="detail-meta"><div><span>MY ROLE</span>${p.role}</div><div><span>PLATFORM & TOOLS</span>${p.platform}</div><div><span>PROJECT PERIOD</span>${p.date}</div></div><div class="detail-columns"><section><h2>What I brought to the project</h2>${contributionList(p)}</section></div>${projectMedia(p)}<div class="detail-bottom"><a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.sourceLabel || (p.playUrl ? "Project on my portfolio" : p.id === "goodday" ? "Game page on itch.io" : "Source & full case study: my existing portfolio")} ↗</a><button class="primary dark" data-action="detail-next">${mode==='work'?'Back to the Travel Guide':skyCommitted?'Back to the clouds':'Back to the roadside'} <span>→</span></button></div></article>`;
  dialog.showModal();dialog.scrollTop=0;document.body.style.overflow='hidden';$('#close-detail').focus();
 }
 function closeProject(){dialog.close();}

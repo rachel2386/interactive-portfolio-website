@@ -253,6 +253,21 @@ function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
   R(0,-headroom,WIDTH,HEIGHT+headroom,'#222b3b');
   P([[0,218],[233,191],[483,230],[800,201],[1056,216],[1280,182],[1280,HY],[0,HY]],'#2b3a4b');
   C(765,119,22,'#bfcdcc');
+  // Dense, staggered towers give the street an urban skyline beyond its shopfronts.
+  for(const [x,z,w,h,tone] of [
+    [-18,62,6,19,0],[-11,57,4.5,15,1],[-7,68,3.8,22,0],
+    [3,64,4,17,1],[8,58,5,23,0],[14,70,6,18,1],
+    [-12,39,4,13,1],[5,43,4.5,15,0]
+  ]){
+    const face=(xx,yy,ww,hh,color)=>P([project(xx,z,yy),project(xx+ww,z,yy),project(xx+ww,z,yy-hh),project(xx,z,yy-hh)],color);
+    face(x,h,w,h,tone?'#324250':'#293746');
+    face(x+w*.72,h,w*.28,h,'#3d4d59');
+    face(x+w*.18,h+.55,w*.35,.55,'#293746');
+    for(let row=0;row<Math.floor(h/.95)-1;row++)for(let col=0;col<4;col++){
+      if(H(x*13+row*8+col*3)<.46)continue;
+      face(x+.35+col*(w-.7)/4,h-.6-row*.95,.24,.37,row%4===0?'#b9a28c':'#76868a');
+    }
+  }
   R(0,HY,WIDTH,HEIGHT-HY,'#758b96');
   const left=[],right=[],outerLeft=[],outerRight=[];
   for(let i=0;i<=70;i++){
@@ -264,9 +279,12 @@ function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
   P([...left,...right.slice().reverse()],'#303d4d');
   // Buildings are grounded at their actual depth and pass to the side of the car.
   const buildings=[
-    {x:-5.3,z:14,w:2.7,h:4.7,d:2.3}, {x:2.65,z:16,w:2.9,h:4.1,d:2.8},
-    {x:-5.1,z:9,w:2.7,h:3.8,d:2.1}, {x:2.7,z:10,w:2.5,h:4.5,d:2.6},
-    {x:-5.0,z:5.7,w:2.4,h:4.0,d:2.4}, {x:2.8,z:3.7,w:2.4,h:3.5,d:2.1,warm:true}
+    {x:-5.8,z:35,w:3.2,h:10.6,d:2.8}, {x:2.65,z:32,w:3.5,h:9.1,d:3},
+    {x:-5.5,z:23,w:2.9,h:7.4,d:2.6}, {x:2.65,z:23,w:2.7,h:9.8,d:2.5},
+    {x:-5.3,z:14,w:2.7,h:7.7,d:2.3}, {x:2.65,z:16,w:2.9,h:6.1,d:2.8},
+    {x:-9.8,z:9.5,w:4.1,h:8.7,d:3}, {x:5.7,z:11,w:4.2,h:10.3,d:3.2},
+    {x:-5.1,z:9,w:2.7,h:6.8,d:2.1}, {x:2.7,z:10,w:2.5,h:7.5,d:2.6},
+    {x:-5.0,z:5.7,w:2.4,h:5.0,d:2.4}, {x:2.8,z:3.7,w:2.4,h:3.5,d:2.1,warm:true}
   ];
   for(const block of buildings.sort((a,b)=>b.z-a.z)){
     const {x,z,w,h,d,warm}=block;
@@ -279,11 +297,26 @@ function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
     P([topL,topR,project(x+w,z,h+.08),project(x,z,h+.08)],'#a7b8bc');
     P([innerTop,farTop,project(inward,z+d,h+.08),project(inward,z,h+.08)],'#849da8');
     P([project(x+w*.59,z,h),topR,nearR,project(x+w*.27,z)],warm?'#69545d':'#425765');
-    // Sparse dark windows, with one warm room as the point of curiosity.
-    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+    // Small occupied windows suggest city life; the nearest kitchen stays brightest.
+    for(let row=0;row<(warm?3:Math.floor((h-1.2)/.91));row++)for(let col=0;col<3;col++){
       const wx=x+.28+col*.69,wy=h-.48-row*.91,ww=.34,hh=.47;
       if(warm&&row===1&&col===1)continue;
-      P([project(wx,z,wy),project(wx+ww,z,wy),project(wx+ww,z,wy-hh),project(wx,z,wy-hh)],'#253340');
+      const lit=!warm&&H(z*13+row*7+col)>.32;
+      P([project(wx,z,wy),project(wx+ww,z,wy),project(wx+ww,z,wy-hh),project(wx,z,wy-hh)],lit?'#ae9981':'#253340');
+    }
+    if(!warm&&z<=16){
+      const quad=(xx,yy,width,height,color)=>P([project(xx,z,yy),project(xx+width,z,yy),project(xx+width,z,yy-height),project(xx,z,yy-height)],color);
+      quad(x+.18,.92,w-.36,.72,'#b48f73');
+      quad(x+.25,.84,w-.5,.25,'#d5b089');
+      for(let col=1;col<4;col++)quad(x+.18+col*(w-.36)/4,.92,.035,.72,'#36404a');
+      P([project(x+.08,z,1.06),project(x+w-.08,z,1.06),project(x+w,z-.22,.94),project(x,z-.22,.94)],z<10?'#7b5d62':'#586d70');
+      quad(x+w*.3,1.35,w*.4,.18,'#afbaa7');
+      // Projecting shop signs and small display shelves, not another large overlay.
+      const sx=x>0?x+.08:x+w-.42;
+      quad(sx,2.8,.32,1.28,z<10?'#b67c70':'#849e9b');
+      for(let mark=0;mark<4;mark++)quad(sx+.07,2.64-mark*.26,.18,.08,'#f1d5a5');
+      for(let item=0;item<5;item++)quad(x+.3+item*(w-.6)/5,.43,.14,.18,'#80634f');
+      P([project(x+.18,z-.03),project(x+w-.18,z-.03),project(x+w-.3,z-.65),project(x+.3,z-.65)],'#a09a91');
     }
     if(warm){
       const wx=x+.92,wy=2.02,ww=.58,hh=.65;
@@ -295,6 +328,14 @@ function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
       P([project(2.42,z-.3),project(2.8,z),project(3.3,z),project(2.42,z-1.15)],'#b09683');
     }
     P([nearL,nearR,project(x+w,z,.09),project(x,z,.09)],'#283a45');
+  }
+  // A few neighbours on the pavement, kept small and clear of the driving lane.
+  for(const [x,z,coat] of [[-2.72,6.5,'#a48679'],[2.57,8.4,'#667b7e'],[2.8,12,'#a18e75'],[-2.7,11,'#777f87'],[-2.9,11.5,'#b0a28d'],[2.7,18,'#a77e71'],[-2.7,21,'#9ca9a0']]){
+    if(z-camera<.75)continue;
+    const scale=380/(z-camera),[hx,hy]=project(x,z,.78);
+    C(hx,hy,.075*scale,'#baa58d');
+    P([project(x-.085,z,.67),project(x+.085,z,.67),project(x+.12,z,.22),project(x-.12,z,.22)],coat);
+    for(const offset of [-.05,.05])L([project(x+offset,z,.25),project(x+offset*1.4,z)],'#253744',Math.max(1,scale*.04));
   }
   // A modest bus shelter lives on the left pavement, not across the windshield.
   const shelterZ=3.05;
@@ -322,7 +363,7 @@ function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
 }
 
 function hotpotDeparture(progress,direction,headroom,light,palette){
-  const turn=smooth(clamp((progress-.05)/.6));
+  const turn=smooth(clamp(progress/.72));
   hotpotStreet(headroom,turn,direction||-1);
   if(progress>.65){const approach=clamp((progress-.65)/.35);tunnelEntrance(CX,.25+529.75*approach**3,SC.hotpot,light,headroom,palette);}
 }
@@ -473,6 +514,7 @@ function neighborhood(headroom,driving) {
 // Coordinates stay in the street illustration's 1440 × 848 space.
 function neighborhoodDeparture(progress,direction,headroom,light,palette,arriving=false) {
   const turn=smooth(clamp((progress-.08)/.57));
+  const forward=arriving?0:smooth(clamp(progress/.85));
   const heading=direction || -1;
   const viewWidth=cv.width/worldView.scale;
   const framingShift=(WIDTH-viewWidth)*.18*(1-turn);
@@ -485,7 +527,7 @@ function neighborhoodDeparture(progress,direction,headroom,light,palette,arrivin
   paintRanchShapes(RANCH_STREET.slice(0,7));
   R(0,390,1440,458,SC.nothing.ground);
   // Distant homes move less than the near facade: a turn, rather than a wipe.
-  g.save();g.translate(-heading*950*turn,0);
+  g.save();g.translate(720-heading*950*turn,390);g.scale(1+forward*.36,1+forward*.36);g.translate(-720,-390);
   paintRanchShapes(RANCH_STREET.slice(7,9));g.restore();
   g.save();g.globalAlpha=1-turn;
   paintRanchShapes(RANCH_STREET.slice(9,11));g.restore();
@@ -516,7 +558,7 @@ function neighborhoodDeparture(progress,direction,headroom,light,palette,arrivin
   lane(20);lane(0);
   g.save();g.globalAlpha=1-turn;paintRanchShapes(RANCH_STREET.slice(13,14));g.restore();
   g.save();
-  g.translate(720-heading*(arriving?720:1900)*turn,390+turn*50);g.scale(1+turn*(arriving?-.35:.22),1+turn*(arriving?-.35:.22));g.translate(-720,-390);
+  g.translate(720-heading*(arriving?720:1900)*turn,390+forward*90);g.scale(1+turn*(arriving?-.35:0)+forward*.92,1+turn*(arriving?-.35:0)+forward*.92);g.translate(-720,-390);
   paintRanchShapes(RANCH_STREET.slice(14));g.restore();
   // Receding curb reflectors make acceleration legible without a centre line.
   g.save();g.globalAlpha=turn*.6;
@@ -585,30 +627,15 @@ function castleSmoke() {
 }
 
 function distantCastle() {
-  const stone='#b2a17c';
-  const shade='#897e5d';
-  P([[CX-79,HY],[CX-66,HY-10],[CX-31,HY-16],[CX+23,HY-16],
-    [CX+62,HY-10],[CX+75,HY]],'#6b6c50');
-  R(CX-43,HY-31,76,31,shade);
+  const stone='#999780';
+  R(CX-43,HY-31,76,31,stone);
   for (const [x,w,h] of [[CX-48,37,81],[CX+13,34,62]]) {
     const top=HY-h;
     R(x,top+7,w,h-7,stone);
     for (let i=0; i<3; i++) R(x+i*(w-8)/2,top,8,8,stone);
-    R(x+w-7,top+10,7,h-10,shade);
-    R(x+w*.43,top+22,3,12,'#695f46');
+    R(x+w*.43,top+22,2,10,'#7b7d69');
   }
-  g.save();
-  g.translate(CX,HY);
-  g.beginPath();
-  g.moveTo(-11,0);
-  g.lineTo(-11,-17);
-  g.quadraticCurveTo(-11,-26,0,-28);
-  g.quadraticCurveTo(11,-26,11,-17);
-  g.lineTo(11,0);
-  g.closePath();
-  g.fillStyle='#3d3b29';
-  g.fill();
-  g.restore();
+  // The lower walls disappear behind the ridge; there is no gate facing the road.
 }
 
 function abandonedWeapons() {
@@ -650,8 +677,9 @@ function abandonedWeapons() {
 function swamp() {
   for (let i=0; i<23; i++) {
     const x=i*60+H(i+24)*28-35;
-    const nearCastle=Math.abs(x-CX)<110;
-    const height=nearCastle?81+H(i+72)*31:190+H(i+72)*142;
+    // A deliberate clearing frames the distant castle without drawing over the trees.
+    if(Math.abs(x-CX)<104)continue;
+    const height=190+H(i+72)*142;
     forestTrunk(x,HY+12+H(i+53)*13,height,9+H(i+62)*13,
       i%2?'#6d7058':'#84856b',i+101);
   }
@@ -767,14 +795,18 @@ function scrapYard(sc) {
   tire(189,388,24);
   L([[960,307],[983,318],[984,333],[1005,341],[1017,361]],'#13272d',2);
   L([[902,362],[876,375],[880,382],[919,383],[930,373]],'#14272d',2);
+}
+
+function yardLamp() {
   const lit=paused||!((W.t%11>1.76&&W.t%11<2.05)||(W.t%11>7.05&&W.t%11<7.4));
-  L([[803,376],[796,178],[755,171]],'#1b3034',6);
-  L([[800,375],[793,179]],'#5a6b60',1.5);
   if(lit){
     P([[750,177],[773,180],[967,400],[636,405]],'#8b9b7730');
     P([[757,180],[767,181],[869,391],[697,400]],'#aeb58c23');
-    L([[749,175],[775,180]],'#d4cf9f',3);
   }
+  E(803,378,14,4,'#182c30');
+  L([[803,376],[796,178],[755,171]],'#1b3034',6);
+  L([[800,375],[793,179]],'#5a6b60',1.5);
+  L([[749,175],[775,180]],lit?'#d4cf9f':'#4d6156',3);
 }
 
 function pines(sc) {
@@ -800,8 +832,8 @@ function pines(sc) {
 const roadCenter = (depth,bend) => CX+bend*(1-clamp(depth))**2;
 const roadY = depth => HY+244*depth;
 
-function roadway(sc,name,bend,driving) {
-  if(name==='experiments'){yardTrack(bend,driving);return;}
+function roadway(sc,name,bend,driving,departure=0) {
+  if(name==='experiments'){yardTrack(bend,driving,departure);return;}
   const left=[], right=[];
   const sections=bend===0?1:24;
   const depthLimit=name==='hotpot' || name==='park'?(HEIGHT-HY)/244:1;
@@ -868,7 +900,7 @@ function roadway(sc,name,bend,driving) {
   }
 }
 
-function yardTrack(bend,driving){
+function yardTrack(bend,driving,departure=0){
   const outer=[],inner=[],right=[],rightOuter=[];
   for(let i=0;i<=36;i++){
     const depth=i/36*(HEIGHT-HY)/244;
@@ -896,7 +928,8 @@ function yardTrack(bend,driving){
     const w=(5+H(i+69)*17)*d,h=(.7+H(i+31)*2)*d;
     P([[x-w,y],[x-w*.3,y-h],[x+w*.75,y-h*.6],[x+w,y+h],[x-w*.4,y+h*.6]],i%3?'#657366':'#384c48');
   }
-  for(const [d,offset,width] of [[.38,-80,50],[.74,102,87],[1.13,-175,105]]){
+  for(const [depth,offset,width] of [[.38,-80,50],[.74,102,87],[1.13,-175,105]]){
+    const d=depth/(1-departure*.57);
     const x=roadCenter(d,bend)+offset*d,y=roadY(d);
     P([[x-width*d,y],[x-width*.3*d,y-6*d],[x+width*.7*d,y-3*d],[x+width*d,y+4*d],[x-width*.4*d,y+8*d]],'#263e40');
     L([[x-width*.55*d,y+2*d],[x+width*.32*d,y+d]],'#78998b',Math.max(.6,d));
@@ -1076,16 +1109,24 @@ function footfall(index,x,y,stride,scale) {
   };
 }
 
-function hoofprint(foot,alpha) {
+function footprint(foot,alpha) {
   g.save();
   g.translate(foot.x,foot.y);
   g.scale(foot.scale,foot.scale*.72);
   g.globalAlpha=alpha;
-  for (const toe of HOOF_TOES) {
-    P(toe,'#353424');
-    L([...toe,toe[0]],'#857a51',2.7);
-    L(toe.slice(0,2),'#24281d',3.3);
-  }
+  // One rounded depression in soft ground; preserve the footfall's contact bounds.
+  g.beginPath();
+  g.moveTo(-99,-8);
+  g.bezierCurveTo(-94,-31,-53,-40,-13,-35);
+  g.bezierCurveTo(18,-44,59,-42,76,-23);
+  g.bezierCurveTo(96,-1,65,15,28,16);
+  g.bezierCurveTo(-18,20,-75,15,-91,6);
+  g.bezierCurveTo(-98,2,-102,-3,-99,-8);
+  g.closePath();g.fillStyle='#353424';g.fill();
+  g.strokeStyle='#857a51';g.lineWidth=2;g.stroke();
+  g.beginPath();g.moveTo(-86,-14);g.bezierCurveTo(-65,-32,-29,-32,-10,-29);
+  g.bezierCurveTo(22,-37,54,-32,67,-21);
+  g.strokeStyle='#24281d';g.lineWidth=3;g.stroke();
   g.restore();
 }
 
@@ -1200,7 +1241,7 @@ function beast() {
   const stride=viewWidth*.275;
   const scale=clamp(viewWidth/1010,.46,1);
   for (let index=0; index<STEP_COUNT && index<=pass; index++) {
-    hoofprint(footfall(index,x,y,stride,scale),clamp((pass-index)*7));
+    footprint(footfall(index,x,y,stride,scale),clamp((pass-index)*7));
   }
   if (encounter.revealed) return;
 
@@ -1228,7 +1269,7 @@ function panWorld(pan) {
   g.translate(-CX,0);
 }
 
-function drawScene(name,headroom=0,{bend=0,pan=0,driving=false,approach=1}={}) {
+function drawScene(name,headroom=0,{bend=0,pan=0,driving=false,approach=1,departure=0}={}) {
   const sc=SC[name];
   g.save();
   panWorld(pan);
@@ -1239,27 +1280,48 @@ function drawScene(name,headroom=0,{bend=0,pan=0,driving=false,approach=1}={}) {
     return;
   }
   drawSky(name,sc,headroom);
+  if (name==='behemoth') {
+    g.save();
+    g.translate(CX,HY-32);g.scale(.76,.76);g.translate(-CX,-HY);
+    castleSmoke();distantCastle();
+    g.restore();
+  }
   ridge(sc.far,HY,78,1.3);
   ridge(sc.mid,HY,42,4.1);
+  if(name==='behemoth'){
+    // An unbroken ridge hides the castle's foundations, separating it from the road.
+    P([[CX-220,HY-9],[CX-130,HY-25],[CX-80,HY-42],[CX+55,HY-39],
+      [CX+126,HY-25],[CX+224,HY-12],[CX+224,HY+2],[CX-220,HY+2]],sc.mid);
+  }
   R(0,HY,WIDTH,HEIGHT-HY,sc.ground);
-  g.save();g.translate(CX,HY);g.scale(.86+.14*approach,.86+.14*approach);g.translate(-CX,-HY);
+  const middleScale=(.86+.14*approach)/(1-departure*.42);
+  g.save();g.translate(CX,HY);g.scale(middleScale,middleScale);g.translate(-CX,-HY);
   if (name==='hotpot') city();
   if (name==='behemoth') {
     swamp();
-    castleSmoke();
-    distantCastle();
   }
   if (name==='experiments') scrapYard(sc);
   if (name==='park') pines(sc);
   g.restore();
   g.restore();
-  roadway(sc,name,bend,driving);
+  roadway(sc,name,bend,driving,departure);
+  g.save();
+  const groundScale=1/(1-departure*.57);
+  g.translate(CX,HY);g.scale(groundScale,groundScale);g.translate(-CX,-HY);
   if (name==='behemoth') {
     swampShoulders(bend,false);
     swampAir(false);
     beast();
   }
   roadside(sc,name,bend);
+  g.restore();
+  if (name==='experiments') {
+    // The dirt track and distant power lines sit behind this foreground lamp.
+    g.save();panWorld(pan);
+    const lampScale=(.86+.14*approach)/(1-departure*.66);
+    g.translate(CX,HY);g.scale(lampScale,lampScale);g.translate(-CX,-HY);
+    yardLamp();g.restore();
+  }
   if (name==='hotpot') fallingSnow();
   if (name==='park') {
     g.save();
@@ -1269,7 +1331,7 @@ function drawScene(name,headroom=0,{bend=0,pan=0,driving=false,approach=1}={}) {
     g.restore();
   }
   if (name==='behemoth') {
-    g.save();g.translate(CX,HY);g.scale(.72+.28*approach,.72+.28*approach);g.translate(-CX,-HY);
+    g.save();g.translate(CX,HY);g.scale(.72+.28*approach+departure*1.65,.72+.28*approach+departure*1.65);g.translate(-CX,-HY);
     swampShoulders(bend,true);
     g.save();
     panWorld(pan);
@@ -1279,6 +1341,29 @@ function drawScene(name,headroom=0,{bend=0,pan=0,driving=false,approach=1}={}) {
     swampBirds();
     g.restore();
     swampAir(true);
+  }
+}
+
+function behemothDeparture(progress,direction,headroom,light,palette) {
+  const movement=smooth(clamp(progress/.9));
+  const bend=(direction||-1)*140*Math.sin(Math.PI*movement);
+  // Near trunks and discarded weapons pass the windows faster than the far ridge.
+  drawScene('behemoth',headroom,{driving:true,bend,pan:(direction||-1)*70*movement,departure:movement});
+  if(progress>.46){
+    const approach=clamp((progress-.46)/.54);
+    const size=.25+529.75*approach**3;
+    tunnelEntrance(roadCenter(size/244,bend),size,SC.behemoth,light,headroom,palette);
+  }
+}
+
+function yardDeparture(progress,direction,headroom,light,palette){
+  const movement=smooth(clamp(progress/.92));
+  const turn=smooth(clamp((progress-.13)/.7));
+  const bend=(direction||-1)*175*Math.sin(Math.PI*turn);
+  drawScene('experiments',headroom,{driving:true,bend,pan:(direction||-1)*90*turn,departure:movement});
+  if(progress>.56){
+    const approach=clamp((progress-.56)/.44),size=.25+529.75*approach**3;
+    tunnelEntrance(roadCenter(size/244,bend),size,SC.experiments,light,headroom,palette);
   }
 }
 
@@ -1383,6 +1468,14 @@ function renderTravel(headroom) {
         neighborhoodDeparture(progress/TUNNEL_START,direction,headroom,light,palette);
         return;
       }
+      if(W.name==='behemoth'){
+        behemothDeparture(progress/TUNNEL_START,direction,headroom,light,palette);
+        return;
+      }
+      if(W.name==='experiments'){
+        yardDeparture(progress/TUNNEL_START,direction,headroom,light,palette);
+        return;
+      }
       const turn=clamp((progress-TURN_START)/(TURN_END-TURN_START));
       const bend=direction*208*Math.sin(Math.PI*turn);
       const pan=direction*112*smooth(turn);
@@ -1430,7 +1523,12 @@ function advance(dt,now) {
   W.t+=dt;
   const travel=W.travel;
   if (travel) {
-    W.progress=clamp((now-travel.start)/travel.duration);
+    const elapsed=now-travel.start;
+    const settle=travel.to==='nothing'?Math.min(600,travel.duration*(1-EXIT_END)):travel.duration*(1-EXIT_END);
+    const approachAt=travel.duration-settle;
+    W.progress=elapsed<approachAt
+      ? EXIT_END*clamp(elapsed/approachAt)
+      : EXIT_END+(1-EXIT_END)*clamp((elapsed-approachAt)/settle);
     const acceleration=smooth(clamp(W.progress/TURN_START));
     const braking=smooth(clamp((1-W.progress)/(1-EXIT_END)));
     W.speed=CRUISE*acceleration*braking;
@@ -1638,6 +1736,14 @@ function renderFlightEntrance(progress) {
     }
     if(W.name==='nothing'){
       neighborhoodDeparture(progress/FLIGHT_TUNNEL_START,-1,0,light,palette);
+      return;
+    }
+    if(W.name==='behemoth'){
+      behemothDeparture(progress/FLIGHT_TUNNEL_START,-1,0,light,palette);
+      return;
+    }
+    if(W.name==='experiments'){
+      yardDeparture(progress/FLIGHT_TUNNEL_START,-1,0,light,palette);
       return;
     }
     const turn=smooth(clamp(progress/FLIGHT_TUNNEL_START));

@@ -1000,6 +1000,15 @@
       close(true);
     }
 
+    function dismissOutside(event) {
+      if (element.hidden || !element.classList.contains('station-dialogue-popup') ||
+          element.contains(event.target) || document.querySelector('dialog[open]')) return;
+      // Dismiss once, without also activating the scene control beneath the click.
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    }
+
     const observer = new ResizeObserver(position);
     observer.observe(root);
     observer.observe(element);
@@ -1008,6 +1017,7 @@
       if (projectId && event.target.closest('[data-station-details]')) options.onDetails?.(projectId);
     });
     document.addEventListener('keydown', escape);
+    document.addEventListener('click', dismissOutside, true);
     return {
       say,
       project,
@@ -1017,6 +1027,7 @@
         disposed=true;
         observer.disconnect();
         document.removeEventListener('keydown', escape);
+        document.removeEventListener('click', dismissOutside, true);
       }
     };
   }

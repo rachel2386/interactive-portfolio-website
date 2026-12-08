@@ -1,5 +1,5 @@
 /* Approved Night Route art direction, integrated with the live journey. */
-#journey .cloud-gallery .sky-portfolio,#journey .cloud-gallery [data-action="restart"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;background:#233b43;color:#fff0ce;border:1px solid #a9b5a2;border-radius:0;box-shadow:3px 4px 0 #152b3570;opacity:1;font:13px/1.4 Consolas,monospace;text-decoration:none}
+#journey .cloud-gallery .sky-portfolio,#journey .cloud-gallery [data-action="restart"]{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 12px;background:#233b43;color:#fff0ce;border:1px solid #a9b5a2;border-radius:0;box-shadow:2px 3px 0 #152b3570;opacity:1;font:12px/1.4 Consolas,monospace;text-decoration:none}
 #journey .cloud-gallery .sky-portfolio:hover,#journey .cloud-gallery [data-action="restart"]:hover{background:#344f55;color:#fff7df;border-color:#fff0ce}
 #journey .cloud-gallery .sky-portfolio:focus-visible,#journey .cloud-gallery [data-action="restart"]:focus-visible{outline:3px solid #fff0ce;outline-offset:4px}
 /* A keepsake is discovered first, then physically joins the dashboard. */
@@ -187,18 +187,31 @@ body{--story-font:Consolas,monospace;--label-font:Consolas,monospace;background:
 .glove-lock{background:#1c3037;border-color:#697d76;border-radius:1px}.box-stitch{border-color:#7b897329}
 
 .glovebox-scene .ignition-key {
-  border-radius: 2px;
-  outline: 1px solid #c6aa76;
-  outline-offset: -1px;
+  outline: none;
 }
-.glovebox-scene .ignition-key:is(:hover, :focus-visible) {
-  outline-color: #ffe6ab;
+.glovebox-scene .ignition-key svg {
+  filter: drop-shadow(0 0 5px #ffe6ab80) drop-shadow(0 0 14px #efbc5c50);
+  transition: filter .18s ease;
+}
+.glovebox-scene .ignition-key:is(:hover, :focus-visible) svg {
+  filter: drop-shadow(0 0 7px #fff0c8) drop-shadow(0 0 21px #efbc5c99);
 }
 .glovebox-scene .ignition-key:is(:hover, :focus-visible) > span {
   background: #f0dbad;
   border-color: #c6aa76;
 }
 .glovebox-scene .ignition-key:focus-visible {
-  outline-width: 2px;
-  outline-offset: 3px;
+  outline: none;
+}
+
+.detail-content .experiment-overviews li {
+  margin-bottom: 22px;
+}
+.experiment-overviews strong { color: #354b46; }
+.experiment-overviews .overview-tools {
+  display: block;
+  margin-top: 5px;
+  color: #56634f;
+  font-size: .88em;
+  line-height: 1.6;
 }
