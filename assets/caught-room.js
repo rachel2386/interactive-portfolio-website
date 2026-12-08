@@ -258,5 +258,52 @@
     { id: 'santa', label: 'Santa', x: 470, y: 42, width: 248, height: 118 }
   ];
 
-  window.caughtRoomArt = { svg, hotspots, thumbnail };
+  const rgb = color => [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16));
+  const daylightPalette = [
+    ['#fffaf5', '#fff3dc'], ['#f8eeee', '#eed9c1'], ['#f1dfe1', '#d5b3ac'],
+    ['#e4c9cf', '#bf9195'], ['#c9a4b1', '#9f7e8d'], ['#eac7b8', '#d09b8e'],
+    ['#d2e3db', '#a3b5a4'], ['#dfc3a0', '#d9bd9c'], ['#a77c90', '#846776'],
+    ['#5e4b58', '#5c4759']
+  ].map(([original, daylight]) => [rgb(original), daylight]);
+
+  function applyDaylight(room) {
+    room.querySelectorAll('[fill]').forEach(node => {
+      const fill = node.getAttribute('fill');
+      if (!/^#[\da-f]{6}$/i.test(fill)) return;
+      const original = rgb(fill);
+      let nearest;
+      let distance = Infinity;
+      for (const [candidate, daylight] of daylightPalette) {
+        const delta = candidate.reduce((sum, channel, i) => sum + (channel - original[i]) ** 2, 0);
+        if (delta < distance) {
+          nearest = daylight;
+          distance = delta;
+        }
+      }
+      node.setAttribute('fill', nearest);
+    });
+   const surfaces=[...room.children].filter(n=>n.tagName.toLowerCase()==='path').slice(0,4);
+   ['#edd7bd','#dac0b2','#bc999d','#c1b09f'].forEach((c,i)=>surfaces[i].setAttribute('fill',c));
+   const light=document.createElementNS('http://www.w3.org/2000/svg','g');light.setAttribute('data-room-light','daylight');light.setAttribute('pointer-events','none');
+   light.innerHTML='<path fill="#fff0d2" d="M118 61H468L674 256H118Z"/><path fill="#e8d3b0" d="M118 256h556l206 159H0v-106Z"/><path fill="#937e83" d="m235 256 79-2 96 63-127-22zM474 257l139-7 165 91-134-15zM747 256l45 5 139 81-46 4z"/><path fill="#a88c91" d="M173 59h650v11H183Z"/>';
+   surfaces[3].after(light);
+   room.querySelectorAll('g[transform="translate(231 93)"],g[transform="translate(369 93)"]').forEach(shelf=>{
+    shelf.querySelectorAll(':scope > path,:scope > rect').forEach(n=>{const c=n.getAttribute('fill');if(c==='#d5b3ac')n.setAttribute('fill','#9eafa0');else if(c==='#bf9195')n.setAttribute('fill','#658880');});
+   });
+   room.querySelectorAll('[stroke]').forEach(n=>{const c=n.getAttribute('stroke');if(c&&c!=='none'&&c!=='#fffaf6')n.setAttribute('stroke',n.closest('[data-caught-art]')?'#b5718b':'#c18f9f');});
+   // Small costume accents; retain every original curve and character expression.
+   const characterColors={
+    monk:{base:'#f7dfd0',paths:[['M336 242','#b8ccc0'],['M324 143','#fff0e6'],['M332 127','#f5d7c9'],['M349 143','#f5d7c9']]},
+    santa:{base:'#fff0e6',paths:[['M635 80','#e4b0b6'],['M616 98','#e4b0b6'],['M620 86','#dfa2ad'],['M627 130','#f2d2c2'],['M620 160','#dfa2ad'],['m617 88','#a88799']]},
+    delivery:{base:'#f4d9c9',paths:[['M627 241','#b8ccc0'],['M749 246c-4','#dfa2ad'],['M771 239','#e4b0b6'],['M529 252','#c2a4b1'],['M531 275','#c2a4b1']]}
+   };
+   for(const [id,colors] of Object.entries(characterColors)){
+    const character=room.querySelector(`[data-caught-art="${id}"]`);character.setAttribute('fill',colors.base);
+    character.querySelectorAll(':scope > path').forEach(path=>{
+     const accent=colors.paths.find(([start])=>path.getAttribute('d')?.startsWith(start));if(accent)path.setAttribute('fill',accent[1]);
+    });
+   }
+  }
+
+  window.caughtRoomArt = { svg, hotspots, thumbnail, applyDaylight };
 }());

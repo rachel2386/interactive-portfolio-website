@@ -3,9 +3,6 @@
 
   let activeStation;
 
-  const stationArtwork = (drawing, className = '') =>
-    `<svg class="${className}" viewBox="0 -65 1000 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${drawing}</svg>`;
-
   const ingredients = [
     {
       id: 'mushroom',
@@ -27,99 +24,149 @@
     }
   ];
 
-  const snow = `
-    <g class="scene-snow" fill="#f6f2eb">
-      <circle cx="11" cy="13" r="2"/><circle cx="59" cy="40" r="1.5"/><circle cx="125" cy="21" r="2.2"/>
-      <circle cx="171" cy="57" r="1.4"/><circle cx="221" cy="10" r="1.8"/><circle cx="277" cy="44" r="2"/>
-      <circle cx="39" cy="90" r="2.1"/><circle cx="94" cy="71" r="1.3"/><circle cx="141" cy="103" r="1.6"/>
-      <circle cx="202" cy="84" r="2.2"/><circle cx="248" cy="66" r="1.4"/><circle cx="267" cy="111" r="1.8"/>
-    </g>`;
-
-  const hotPotExterior = stationArtwork(`
-    <defs><linearGradient id="apt-sky" x2="0" y2="1"><stop stop-color="#202b42"/><stop offset="1" stop-color="#796373"/></linearGradient><radialGradient id="apt-glow"><stop stop-color="#efb575" stop-opacity=".3"/><stop offset="1" stop-color="#efb575" stop-opacity="0"/></radialGradient></defs>
-    <rect y="-65" width="1000" height="480" fill="url(#apt-sky)"/>
-    <circle cx="174" cy="25" r="22" fill="#d6d8cf"/>
-    ${Array.from({length:10},(_,i)=>`<rect x="${i*115-30}" y="${45+(i%3)*24}" width="96" height="270" fill="${i%2?'#334052':'#28384c'}"/>`).join('')}
-    <path d="M285-65H800V343H285Z" fill="#63505a"/><path d="M800-65 914-24V343H800Z" fill="#3d3546"/>
-    <path d="M282 337H914v20H282Z" fill="#b7b5bc"/><path d="M290 341h618" stroke="#e1d8d3" stroke-width="4"/>
-    ${[-29,72,173].map(y=>[319,430,541,652].map(x=>`<rect x="${x}" y="${y}" width="74" height="68" fill="#253245" stroke="#796373" stroke-width="6"/><path d="M${x+37} ${y}v68M${x} ${y+45}h74" stroke="#514754" stroke-width="3"/>`).join('')).join('')}
-    <path d="M285 57h515M285 158h515M285 260h515" stroke="#957484" stroke-width="3"/>
-    <ellipse cx="578" cy="209" rx="163" ry="127" fill="url(#apt-glow)"/>
-    <path d="M520 335v-53h64v53" fill="#283440" stroke="#8c7480" stroke-width="5"/>
-    <path d="M0 355 1000 346V415H0Z" fill="#555468"/><path d="M0 357 1000 347" stroke="#c3c4d0" stroke-width="8"/>
-    <path d="M222 349V122q0-17 17-17h25" stroke="#252e41" stroke-width="5" fill="none"/><path d="M250 107h22" stroke="#e6c396" stroke-width="5"/>
-    <g class="exterior-snow" fill="#dedee4" opacity=".75">${Array.from({length:58},(_,i)=>`<circle cx="${(i*173)%1000}" cy="${(i*79)%460-65}" r="${i%3+1}"/>`).join('')}</g>
-  `,'vignette-art');
-  const hotPotWindow = `<svg viewBox="0 0 86 83" aria-hidden="true"><rect x="4" y="4" width="78" height="69" fill="#e9ba83" stroke="#9b7769" stroke-width="5"/><path d="M8 8q20 32 3 58M76 8q-20 32-3 58" fill="#a76c58"/><path d="M22 64v-5h43v5" stroke="#6c4947" stroke-width="3"/><ellipse cx="47" cy="56" rx="9" ry="3" fill="#6c4947"/><path d="M44 51q-5-5 0-10m7 9q5-5 0-10" fill="none" stroke="#fff0ce" stroke-width="1.5"/><path d="M43 5v65" stroke="#825e55" stroke-width="3"/><path d="M0 77h86" stroke="#ddd4d1" stroke-width="6"/></svg>`;
-
-  const hotPotArt = stationArtwork(`
+  const hotPotExterior = `<svg class="vignette-art" viewBox="0 0 1440 848" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="s-hp-wall" x2="1" y2=".8" gradientUnits="objectBoundingBox">
-        <stop stop-color="#302225"/><stop offset=".55" stop-color="#785042"/><stop offset="1" stop-color="#32242a"/>
-      </linearGradient>
-      <radialGradient id="s-hp-glow"><stop stop-color="#ffce83" stop-opacity=".46"/><stop offset="1" stop-color="#ffce83" stop-opacity="0"/></radialGradient>
-      <linearGradient id="s-hp-night" x2=".25" y2="1"><stop stop-color="#17263f"/><stop offset="1" stop-color="#4b566d"/></linearGradient>
-      <linearGradient id="s-hp-table" x2=".4" y2="1"><stop stop-color="#967366"/><stop offset="1" stop-color="#6d4b42"/></linearGradient>
-      <pattern id="s-hp-grain" width="47" height="15" patternUnits="userSpaceOnUse">
-        <path d="M0 4c16-3 25 4 47 0M0 11c10 1 20-2 47-1" fill="none" stroke="#f7c083" stroke-opacity=".12"/>
-      </pattern>
-      <clipPath id="s-hp-window"><rect x="63" y="35" width="256" height="147"/></clipPath>
+      <radialGradient id="apt-window-glow">
+        <stop stop-color="#eda777" stop-opacity=".28"/>
+        <stop offset="1" stop-color="#eda777" stop-opacity="0"/>
+      </radialGradient>
     </defs>
-    <rect y="-65" width="1000" height="480" fill="url(#s-hp-wall)"/>
-    <path d="M0 231H1000V415H0Z" fill="#3d2b2d"/>
-    <path d="M0 231h1000m-905 0-145 184m288-184-82 184m255-184-27 184m274-184 21 184m112-184 85 184m54-184 142 184" fill="none" stroke="#ac7864" stroke-opacity=".28"/>
-    <path d="M0 228h1000v10H0Z" fill="#70483c"/>
-    <path d="M740 58h248v175H740Z" fill="#533833"/>
-    <path d="M752 66h230v9H752Zm0 143h230v9H752Z" fill="#a57658"/>
-    <path d="M764 82h97v119h-97Zm109 0h97v119h-97Z" fill="#6c493d" stroke="#4c342e" stroke-width="4"/>
-    <path d="M774 92h77v98h-77Zm109 0h77v98h-77Z" fill="url(#s-hp-grain)" stroke="#9f7056" stroke-width="1"/>
-    <path d="M842 144v16m47-16v16" stroke="#c39167" stroke-width="3" stroke-linecap="round"/>
-    <rect x="52" y="24" width="278" height="169" rx="2" fill="#593c34"/>
-    <rect x="63" y="35" width="256" height="147" fill="url(#s-hp-night)"/>
-    <circle cx="102" cy="63" r="12" fill="#dfe3e8" opacity=".8"/>
-    <path d="M63 119h35v-16h40v26h22V93h31v11h26v40h21v-20h33v15h28v-33h20v76H63Z" fill="#262f45"/>
-    <path d="M84 133h4m12-16h4m16-3h4m44-8h4m10 18h4m21-8h4m47 19h4m44-14h4m-214 29h4m56-13h4m110 17h4m14 12h4" stroke="#eab88c" stroke-width="3" stroke-linecap="round"/>
-    <path d="M63 175c71-11 173 7 256-2v9H63Z" fill="#9aabbe" opacity=".48"/>
-    <g clip-path="url(#s-hp-window)" opacity=".83">
-      <g transform="translate(62 12)">${snow}</g><g transform="translate(100 90)">${snow}</g>
+    <path fill="#263951" d="M0 0h1440v848H0Z"/>
+    <path fill="#30455d" d="M0 360 509 198l931 68v582H0Z"/>
+    <path fill="#3e576d" d="M0 520 440 419l1000 85v344H0Z"/>
+    <circle cx="240" cy="182" r="31" fill="#c3d2ce"/>
+    <path fill="#34495e" d="M0 374 82 349v-35h89v17l51-12 51 24v52l74-38 81 10v299H0Z"/>
+    <path fill="#2d3c52" d="m0 470 134-50 116 11v-74h77v85l91-11v291H0Z"/>
+    <path fill="#728798" d="m0 468 133-54 120 13 3 8-120-10-136 49Zm260-116h79l-9 8h-70Z"/>
+    <path fill="#b69c86" d="M52 495h12v18H52Zm39-15h12v19H91Zm201-94h10v16h-10Z"/>
+
+    <path fill="#493e49" d="m350 263 227-151v556L350 719Z"/>
+    <path fill="#62515b" d="m577 112 719 46v565l-719-55Z"/>
+    <path fill="#3b3444" d="m1296 158 144 80v513l-144-28Z"/>
+    <path fill="#706471" d="m339 263 238-169 723 52 140 82v12l-147-74-717-43-226 151Z"/>
+    <path fill="#a4aab4" d="m339 262 237-173 725 52 139 81v7l-145-76-718-49-230 162Z"/>
+    <path fill="#74606b" d="m577 270 719 34v10l-719-34Zm0 157 719 38v8l-719-35Zm0 157 719 44v9l-719-44Z"/>
+    <path fill="#594b59" d="m350 410 227-140v10L350 418Zm0 129 227-112v11L350 547Zm0 123 227-78v9L350 670Z"/>
+    <path fill="#344052" d="m402 327 59-33v70l-59 31Zm105-63 48-24v74l-48 23Zm-105 218 59-30v65l-59 25Zm104-51 49-24v69l-49 19Z"/>
+    ${[0,1,2].flatMap(row => [0,1,2,3].map(column => {
+      if (row === 1 && column === 1) return '';
+      const x = 623 + column * 162;
+      const y = 164 + row * 155 + column * 9;
+      return `<path fill="#77616a" d="M${x} ${y}l106 6v100l-106-6Z"/>
+        <path fill="#354456" d="M${x + 7} ${y + 8}l92 5v82l-92-5Z"/>
+        <path fill="#425269" d="M${x + 62} ${y + 11}l37 2v48l-37 17Z"/>
+        <path stroke="#534958" stroke-width="5" d="M${x + 53} ${y + 10}v82m-46-31 92 5"/>
+        <path fill="#a3a6af" d="M${x - 4} ${y + 98}l113 6v5l-113-5Z"/>`;
+    })).join('')}
+    <ellipse cx="839" cy="389" rx="245" ry="209" fill="url(#apt-window-glow)"/>
+    <path fill="#a47f71" d="m785 325 106 6v100l-106-6Z"/>
+    <path fill="#efb785" d="m793 333 90 5v85l-90-5Z"/>
+    <path fill="#ffc991" d="m800 338 72 5-11 62-49 6Z"/>
+    <path fill="#b27964" d="m793 333 21 1-7 40-14 40Zm90 5-16-1 6 48 10 31Z"/>
+    <path fill="#836052" d="m807 404 62 3v8l-62-4Zm11-6 7-4 23 1 7 4-7 7-24-1Z"/>
+    <path stroke="#fff0ca" stroke-width="2" fill="none" d="M831 392c-7-6 7-7 2-14m8 14c5-4-3-7 1-11"/>
+    <path stroke="#986a5c" stroke-width="4" d="M837 335v86"/>
+    <path fill="#d6cbc7" d="m780 424 117 6v6l-117-5Z"/>
+    <path fill="#514750" d="m800 666 1-54 66 4v55Z"/>
+    <path fill="#344251" d="m809 663 1-45 48 3v46Z"/>
+    <path fill="#718392" d="m0 699 213-11 137 24 228-55 718 56 144 28v107H0Z"/>
+    <path fill="#a8b1ba" d="m0 701 213-15 137 24 229-56 713 55 148 30v14l-149-32-709-56-232 56-135-25-215 17Z"/>
+    <path fill="#46596d" d="m0 759 360-9 225-33 710 42 145 26v63H0Z"/>
+    <path fill="#657b8d" d="m0 748 360-9 225-30 710 42 145 25v9l-145-26-710-42-225 33-360 9Z"/>
+    <path fill="#344050" d="M306 707V485l9-4h55l-3 7h-46l-6 9v209Z"/>
+    <path fill="#d4ac8e" d="M348 488h22l-3 6h-18Z"/>
+    <path fill="#e2b38c" opacity=".14" d="m350 494 17 0 65 229-125 16-43-8Z"/>
+    <g fill="#d8e1e1">
+      ${Array.from({ length: 106 }, (_, index) => {
+        const x = (index * 307 + index * index * 17) % 1440;
+        const y = (index * 61 + index * index * 13) % 848;
+        const size = index % 10 === 0 ? 3 : 1 + index % 3 / 2;
+        return `<path opacity="${.3 + (index % 5) * .11}" d="M${x} ${y}h${size * 1.6}l-${size / 2} ${size}h-${size * 1.6}Z"/>`;
+      }).join('')}
     </g>
-    <path d="M191 34v148M63 104h256" stroke="#7c615a" stroke-width="7"/>
-    <path d="M50 190h282v10H50Z" fill="#aa7d69"/>
-    <path d="M66 34c31 25 47 14 69 4s42 20 56 11 40-17 59-10 38 10 63-5" stroke="#6f805d" stroke-width="5" fill="none"/>
-    <path d="M95 47v11m39-15v9m91-8v12m63-11v9" stroke="#e7bf7f" stroke-width="1"/>
-    <circle cx="95" cy="60" r="4" fill="#b04b4d"/><circle cx="134" cy="55" r="4" fill="#d7995d"/><circle cx="225" cy="57" r="4" fill="#b04b4d"/><circle cx="288" cy="57" r="4" fill="#e2b478"/>
-    <ellipse cx="550" cy="141" rx="390" ry="172" fill="url(#s-hp-glow)"/>
-    <path d="M546-65v90" stroke="#3d3031" stroke-width="4"/>
-    <path d="M511 45c3-23 65-23 70 0l12 21h-95Z" fill="#b47b52"/><ellipse cx="546" cy="64" rx="48" ry="8" fill="#ffd294"/>
-    <path d="M510 62 341 242h414L582 62Z" fill="#ffc878" opacity=".10"/>
-    <g class="hotpot-christmas-tree" transform="translate(771 106)">
-      <ellipse cx="1" cy="153" rx="62" ry="12" fill="#2e2327" opacity=".6"/>
-      <path d="M-5 118H8v29H-5Z" fill="#8d6251"/><path d="M-17 144h37l-5 15h-26Z" fill="#a36e5a"/>
-      <path d="M0 9c-11 23-21 35-34 45l20-1-33 38 24-3-34 43q59 18 116 0L24 89l24 3-33-39 20 1C19 39 10 24 0 9Z" fill="#3e544a" stroke="#342e31" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-15 52q13 4 30 0m-40 35q23 7 48 0m-61 29q41 12 80-2" fill="none" stroke="#b1a16d" stroke-width="1.6"/>
-      <path d="m0-4 3 8 8 1-7 5 3 8-7-5-7 5 3-8-7-5 8-1Z" fill="#edc988"/>
-      <g fill="#f3c381"><circle cx="-11" cy="47" r="3"/><circle cx="19" cy="84" r="3"/><circle cx="-35" cy="116" r="3"/><circle cx="23" cy="119" r="3"/></g>
-      <g fill="#c9766e"><circle cx="12" cy="51" r="3.7"/><circle cx="-20" cy="80" r="4"/><circle cx="-8" cy="113" r="4"/><circle cx="41" cy="127" r="4"/></g>
+  </svg>`;
+
+  const hotPotArt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 848" class="vignette-art" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="station-hotpot-window"><path d="M124 166 447 183v253L124 450Z"/></clipPath>
+    </defs>
+    <path fill="#22232a" d="M0 0h1440v848H0Z"/>
+    <path fill="#413534" d="M0 77 488 122h853v439H488L0 646Z"/>
+    <path fill="#523d35" d="M488 122h853v439H488Z"/>
+    <path fill="#312b30" d="M1341 122 1440 89v540l-99-68Z"/>
+    <path fill="#362d31" d="m0 646 488-85h853l99 68v219H0Z"/>
+    <path fill="#2b282d" d="m0 0 1440 0v89l-99 33H488L0 77Z"/>
+    <path fill="#322c31" d="M0 631 488 550h853l99 66v13l-99-68H488L0 646Z"/>
+    <path d="m683 560-138 288m283-288-34 288m179-288 99 288m62-288 184 288M0 736l488-142h898" fill="none" stroke="#503c38" stroke-width="2" opacity=".55"/>
+
+    <g clip-path="url(#station-hotpot-window)">
+      <path fill="#3a5a72" d="M100 155h370v307H100Z"/>
+      <path fill="#4e7186" d="M100 264 470 199v263H100Z"/>
+      <path fill="#688a9a" d="M100 362 470 313v149H100Z"/>
+      <circle cx="213" cy="233" r="26" fill="#bdc9c6"/>
+      <path fill="#567487" d="m99 353 64-37 44 21 55-64 35 19 66-48 106 75v144H99Z"/>
+      <path fill="#293f53" d="m101 383 30-14v-26h44v32l42-19 27 12v-31h38v44l36-15v-36h42v24l33-9v-40h39v54l35-22v125H101Z"/>
+      <path fill="#536c7a" d="m112 401 100-12 115 6 134-25v92H112Z"/>
+      <path fill="#8fabb2" d="m112 417 79-15 100 9 168-16v67H112Z"/>
+      <path fill="#d8d9cb" d="m137 388 58-13 51 1 44 12-36 4-65-7-52 10Zm195-17 52-11 60 4-47 5-55 9Z"/>
+      <path d="M154 355v9m10-9v9m91-19v9m13-9v9m62-14v9m80-31v9m12-9v9" stroke="#d2ae7b" stroke-width="5"/>
+      <path d="M149 201h2m25 50h4m58-61h3m6 55h3m62-42h4m58 10h2m45 43h4m-28 18h2m-102-28h4m-83 30h2m-100-3h5m37 36h3m54-12h4m44 27h3m49-50h3m31 41h4m43 44h3m-147 16h5m-104-22h3m-30 33h4m88 24h3m84-22h4m66 28h3" fill="none" stroke="#dce0d5" stroke-width="3"/>
+      <path fill="#bdcbd0" opacity=".16" d="m116 170 71 3 119 285h-47Zm153 12 33 3 116 272h-27Z"/>
     </g>
-    <g fill="none" stroke="#3c272a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m239 294-20-117q-2-13 13-13h64q11 2 12 14l11 128m-90-79h76m-72-20h71m-70-18h68m-72 90h78m-62 3-7 48"/>
-      <path d="m659 293 14-155h52l3 162m-57-40h57" stroke="#4e3030"/>
+    <path fill="#705b53" d="m109 151 353 21v276l-353 18Zm15 15v284l323-14V183Z" fill-rule="evenodd"/>
+    <path fill="#534c49" d="m275 172 10 1v278l-10 1ZM119 309l333 4v9l-333-3Z"/>
+    <path fill="#a18a76" d="m104 456 357-17 16 8-357 21-16-3Z"/>
+    <path fill="#52616a" opacity=".23" d="m123 467 338-19 131 122-99 11L0 635v-41Z"/>
+
+    <path fill="#483531" d="M1066 140h237v419h-237Z"/>
+    <path fill="#5d4135" d="M1080 157h209v399h-209Z"/>
+    <path fill="#684838" d="M1093 171h183v146h-183Zm0 162h183v211h-183Z"/>
+    <path fill="#4d3933" d="M1104 182h161v124h-161Zm0 162h161v188h-161Z"/>
+    <path fill="#a07851" d="M1108 357h6v26h-6Z"/>
+    <path fill="#d99959" opacity=".13" d="m711 197 108-2 262 373 121 200H356l99-207Z"/>
+    <path fill="#d3985b" opacity=".17" d="m711 197 108-2 183 366 126 171H414l116-171Z"/>
+    <path fill="#a37350" opacity=".26" d="m530 561 472 0 126 171-133 42H480l-66-42Z"/>
+    <path d="M765 0v156" stroke="#30262a" stroke-width="5"/>
+    <path fill="#7e4e38" d="m744 151 40-1 29 21 20 27-132 2 19-28Z"/>
+    <path fill="#b8794a" d="m744 151 40-1 29 21 20 27-68-9-64 11 19-28Z"/>
+    <path fill="#f8c68a" d="m701 199 64-10 68 9-24 12h-82Z"/>
+    <path fill="#ffe2ac" d="M739 199h57l-11 5h-40Z"/>
+
+    <path fill="#30252a" d="m1136 598 133-28 135 52-48 27-188-22Z"/>
+    <path fill="#584143" d="m1192 566 110-5 24 33-23 25h-108l-17-25Z"/>
+    <path fill="#4c3837" d="M1238 529h16v59h-16Z"/>
+    <path fill="#303f3a" d="m1247 245-56 114 19-2-52 75 25-2-73 105 86 28 97-9 78-26-63-101 27 5-49-77 17 6Z"/>
+    <path fill="#465547" d="m1247 245-56 114 43-7-76 80 52-4-100 107 86 28 44-26-22-75 37-43-19-10 24-51Z"/>
+    <path fill="#394a41" d="m1236 409 19 10-37 43 22 75 30 20 101-29-63-101 27 5-49-77-26 3Z"/>
+    <path d="m1203 349 42 22 53-9m-126 70 63 26 91-35m-190 97 65 21 66 1 83-28" fill="none" stroke="#a58457" stroke-width="2"/>
+    <path fill="#dfb575" d="m1247 224 5 13 15 2-12 9 3 14-11-8-12 8 4-14-12-9 15-2Z"/>
+    <g fill="#b87262">
+      <circle cx="1216" cy="356" r="7"/><circle cx="1258" cy="370" r="7"/><circle cx="1203" cy="449" r="8"/><circle cx="1293" cy="442" r="7"/><circle cx="1313" cy="523" r="8"/><circle cx="1245" cy="543" r="6"/><circle cx="1156" cy="527" r="6"/>
     </g>
-    <path d="m257 248 94-37h385l73 39-24 27H271Z" fill="#4a312e"/>
-    <path d="m249 246 104-37h381l78 38-38 23H279Z" fill="url(#s-hp-table)"/>
-    <path d="m249 246 104-37h381l78 38-38 23H279Z" fill="url(#s-hp-grain)"/>
-    <path d="M279 268h496v11H279Zm36 10h15l-9 77h-19Zm413 0h12l10 77h-18Z" fill="#49302d"/>
-    <rect x="463" y="228" width="132" height="27" rx="8" fill="#34313b" stroke="#6c5753" stroke-width="2"/>
-    <path d="M475 248h103" stroke="#877065"/><circle cx="583" cy="244" r="2.5" fill="#f3a46c"/>
-  `, 'vignette-art');
+    <g fill="#e7b670">
+      <circle cx="1242" cy="369" r="4"/><circle cx="1285" cy="367" r="4"/><circle cx="1186" cy="439" r="4"/><circle cx="1221" cy="455" r="4"/><circle cx="1271" cy="449" r="4"/><circle cx="1310" cy="434" r="4"/><circle cx="1174" cy="532" r="4"/><circle cx="1209" cy="541" r="5"/><circle cx="1276" cy="539" r="4"/><circle cx="1338" cy="520" r="4"/>
+    </g>
+
+    <path fill="#32282c" d="m388 683 174-38 399-15 102 57-101 55-389 29-149-24Z"/>
+    <path fill="#60443b" d="m618 552 22-115 104-12 38 117-16 3-34-97-77 8-19 99Z"/>
+    <path fill="#755746" d="m639 468 108-8 5 15-116 10Z"/>
+    <path fill="#5e4340" d="m607 619-17 112h16l27-104Zm232 18 15 113h18l-6-118Zm78-82 17 99h15l-3-101Z"/>
+    <path fill="#69463b" d="m448 571 91 73 406-3 100-71-110-44-362 1Z"/>
+    <path fill="#ad7857" d="m448 564 125-45 362-1 110 44-100 61-406 3Z"/>
+    <path fill="#c18a63" d="m448 564 125-45 362-1 48 19-28 52-360 24-56 13Z"/>
+    <path fill="#593b35" d="m539 626 406-3 100-61v16l-100 64-406 2-91-66v-14Z"/>
+    <path fill="#875c49" d="m936 587 76-16-48 25-85 7Z"/>
+    <path fill="#704c40" d="m530 584 76-1 36 17-79 8Z"/>
+    <path fill="#735449" d="m647 607 3-3 101-11 2 4Zm16 5 3-3 91-5 2 4Z"/>
+  </svg>`;
 
   function hotpotMarkup() {
-    return `<button type="button" class="hotpot-look-up" data-hotpot-approach><span>↑ Look up</span><small>A warm window above the street</small></button><div class="vignette-window hotpot-exterior" data-hotpot-exterior hidden><div class="vignette-field hotpot-field">${hotPotExterior}<div class="vignette-objects apartment-entry">
-      <button type="button" class="hotpot-entrance" data-hotpot-entrance aria-label="Look inside the lit apartment window">${hotPotWindow}<span>Look inside</span></button>
+    return `<button type="button" class="hotpot-look-up" data-hotpot-approach><span aria-hidden="true">↑ </span>Look up</button><div class="vignette-window hotpot-exterior" data-hotpot-exterior hidden><div class="vignette-field hotpot-field">${hotPotExterior}<div class="vignette-objects apartment-entry">
+      <button type="button" class="hotpot-entrance" data-hotpot-entrance aria-label="Look inside the lit apartment window"><span>Look inside</span></button>
     </div></div></div>
-    <div class="vignette-window hotpot-dining" data-hotpot-dining hidden><div class="vignette-field hotpot-field">${hotPotArt}<div class="kitchen-directions-layer" data-kitchen-directions></div><div class="vignette-objects">
+    <div class="vignette-window hotpot-dining" data-hotpot-dining hidden><div class="vignette-field hotpot-kitchen-field">${hotPotArt}<div class="kitchen-directions-layer" data-kitchen-directions></div><div class="vignette-objects">
       ${ingredients.map(ingredient => `<button type="button" class="vignette-ingredient" data-ingredient="${ingredient.id}" aria-label="Add ${ingredient.name.toLowerCase()} to the hot pot">
-        <svg class="ingredient-plate" viewBox="0 0 68 26" aria-hidden="true"><ellipse cx="34" cy="16" rx="30" ry="8" fill="#9a6655"/><ellipse cx="34" cy="12" rx="30" ry="8" fill="#dbb38f" stroke="#bd8c6d" stroke-width="1.5"/><ellipse cx="34" cy="12" rx="23" ry="5" fill="none" stroke="#f4d3a7" stroke-width="1"/></svg>
+        <svg class="ingredient-plate" viewBox="0 0 68 26" aria-hidden="true"><path fill="#94664e" d="m5 12 55-1 7 6-11 6H15L1 18Z"/><path fill="#eed0a5" d="m4 12 9-6 42-1 9 6-8 7-43 1Z"/><path fill="#cd9e76" d="m12 12 8-4h31l6 4-8 3H21Z"/></svg>
         <svg class="ingredient-food" viewBox="0 0 58 48" aria-hidden="true">${ingredient.art}</svg><span class="ingredient-label">+ ${ingredient.name}</span>
       </button>`).join('')}
       <div class="vignette-pot" data-vignette-pot tabindex="-1" role="img" aria-label="Hot pot — add all three ingredients">
@@ -129,11 +176,14 @@
             <path d="M79 53c-7-13 13-18 5-33-3-5-5-7-4-12"/>
             <path d="M105 57c-8-9 9-14 7-23-1-4-6-7-5-13"/>
           </g>
-          <path d="M32 77H15v19h23m90-19h17v19h-23" fill="none" stroke="#aa6250" stroke-width="6"/>
-          <path d="M28 74h104l-13 38H41Z" fill="#ba715c"/>
-          <path d="M43 106h74" stroke="#f3ae79" stroke-width="2" opacity=".55"/>
-          <ellipse cx="80" cy="74" rx="52" ry="14" fill="#e8ad75"/>
-          <ellipse cx="80" cy="74" rx="44" ry="10" fill="#ac5944"/>
+          <path fill="#9d664c" d="m15 108 31-9 72 1 28 11-39 9-65-1Z"/>
+          <path fill="#503d39" d="m30 98 101 1-8 14-20 5H54l-19-7Z"/>
+          <path fill="#353137" d="m32 78-17-2-5 4 7 10 21 2v-6l-17-3Zm96 1 17-3 5 4-7 10-21 2v-6l17-3Z"/>
+          <path d="M28 74h104l-12 27-15 7H54l-16-8Z" fill="#312f32"/>
+          <path d="M28 74h52v34H54l-16-8Z" fill="#695049"/>
+          <ellipse cx="80" cy="74" rx="52" ry="14" fill="#dcc090"/>
+          <ellipse cx="80" cy="74" rx="44" ry="10" fill="#ac6650"/>
+          <path d="m45 75 15-3 15 3 12-4 21 3m-15 5 16-2 10 1" fill="none" stroke="#e0a36b" stroke-width="1.4"/>
           <path class="pot-food" data-pot-food="mushroom" d="M56 69c4-5 13-5 16 0l-5 4-2 4-3-1 1-3Z" fill="#e8a778"/>
           <path class="pot-food" data-pot-food="greens" d="M85 79c-7-7-3-11 1-10l5 7c0-6 5-9 10-8l-2 5-7 6Z" fill="#b7c495"/>
           <path class="pot-food" data-pot-food="tofu" d="m101 73 10-3 7 4-9 4Z" fill="#fae0ab"/>
@@ -157,7 +207,6 @@
     const animations = new Set();
 
     let cooked = 0;
-    let lastLine;
 
     function animate(object, keyframes, timing, done) {
       if (root.dataset.motion === 'false' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !object.animate) {
@@ -215,7 +264,6 @@
           choice.classList.add('ingredient-added');
           inBroth.classList.add('in-broth');
           pot.dataset.sim = ++cooked;
-          lastLine = ingredient.line;
           choice.querySelector('.ingredient-label').textContent='✓ Added';
           instruction.textContent=cooked===3?'All three are in. Enjoy.':`Add all three ingredients · ${cooked} / 3`;
           if(cooked===3)popup.project(pot, 'hotpot', { side: 'left', focus, line: 'It’s quiet. The broth is warm. Dinner is ready.' });
@@ -229,36 +277,107 @@
     };
   }
 
-  const nothingExterior = stationArtwork(`
-    <defs><g id="toy-villa" stroke="#b18494" stroke-width="2"><path d="M0 130V27L70 0l70 27v103Z" fill="#fffaf6"/><path d="M-9 31 70-9l80 40Z" fill="#e9bdc9"/><path d="M15 47h34v33H15Zm76 0h34v33H91Z" fill="#d2e3db"/><path d="M57 85h26v45H57Z" fill="#e9c8cf"/><path d="M14 91h35m42 0h35"/></g></defs>
-    <rect y="-65" width="1000" height="480" fill="#f8f4ec"/><circle cx="790" cy="22" r="30" fill="#ecd5b1"/>
-    <path d="M0 159q210-28 430 2t570-2v256H0Z" fill="#dce6da"/>
-    <path d="M470 175h62l270 240H190Z" fill="#e4d9dc"/><path d="M465 179 165 415m373-236 292 236" stroke="#fffaf6" stroke-width="5"/>
-    <g stroke="#b18494" stroke-width="2" opacity=".75">
-      <g transform="translate(100 85)"><path d="M12 35C-4-8 30-10 37 19m42 0c7-29 41-27 25 16" fill="#edc3ce"/><rect y="23" width="115" height="95" rx="28" fill="#fff7e9"/><rect x="16" y="55" width="23" height="20" rx="8" fill="#edd5dc"/><rect x="78" y="55" width="23" height="20" rx="8" fill="#edd5dc"/><rect x="47" y="85" width="24" height="33" rx="7" fill="#e7bdca"/></g>
-      <g transform="translate(805 85)"><rect y="48" width="135" height="70" rx="12" fill="#efc6af"/><rect x="14" y="7" width="107" height="51" rx="9" fill="#e3acbd"/><ellipse cx="68" cy="8" rx="54" ry="11" fill="#fff8ed"/><circle cx="71" cy="-5" r="11" fill="#be728c"/><path d="M72-16q0-8 8-8" fill="none"/><path d="M2 57q10 28 24 0 13 25 26 0 15 25 29 0 15 25 26 0 15 22 27 0" fill="#fff8ed"/><rect x="17" y="73" width="24" height="20" rx="6" fill="#fff7e9"/><rect x="93" y="73" width="24" height="20" rx="6" fill="#fff7e9"/><rect x="54" y="87" width="28" height="31" rx="7" fill="#fff7e9"/></g>
-    </g>
-    <defs><clipPath id="candy-facade"><rect x="335" y="110" width="330" height="174" rx="26"/></clipPath><clipPath id="panic-windows"><path d="M359 157h71v63h-71Zm211 0h71v63h-71Z"/></clipPath></defs>
-    <path d="m337 129-60-29 8 80-7 48 59-21m326-78 60-29-8 80 7 48-59-21" fill="#ecc2ce" stroke="#b18494" stroke-width="3"/>
-    <path d="m286 123 45 27m-44 53 45-15m382-65-45 27m44 53-45-15" fill="none" stroke="#ce9eb1" stroke-width="3"/>
-    <rect x="335" y="110" width="330" height="174" rx="26" fill="#fffaf6" stroke="#b18494" stroke-width="3"/>
-    <g clip-path="url(#candy-facade)" fill="#f1d6de"><path d="m330 100 57 0-72 193h-57Zm130 0h57l-72 193h-57Zm130 0h57l-72 193h-57Zm130 0h57l-72 193h-57Z"/></g>
-    <path d="M359 157h71v63h-71Zm211 0h71v63h-71Z" fill="#e7efdf" stroke="#b18494" stroke-width="3"/><path d="M394 158v62m211-62v62m-245-31h70m141 0h69" stroke="#b18494" stroke-width="2"/>
-    <g clip-path="url(#panic-windows)" fill="#b59aa6" opacity=".6"><g class="window-rush"><circle cx="385" cy="182" r="10"/><path d="M372 216v-18q13-15 26 0v18Z"/></g><g class="window-rush rush-two"><circle cx="611" cy="187" r="10"/><path d="M598 220v-18q13-15 26 0v18Z"/></g></g>
-    <path d="M459 284V179h82v105" fill="#f4e5e5" stroke="#b18494" stroke-width="3"/>
-    <path d="M341 284h318l15 9H326Z" fill="#caa9b4"/>
-    <g fill="none" stroke-width="9"><path d="M40 292a69 69 0 0 1 138 0" stroke="#d7a7bd"/><path d="M51 292a58 58 0 0 1 116 0" stroke="#dfc3a0"/><path d="M62 292a47 47 0 0 1 94 0" stroke="#b6cfc2"/></g>
-    <g fill="#fffaf6" stroke="#b48b9c" stroke-width="2" transform="translate(835 248)"><ellipse cx="28" cy="40" rx="38" ry="23"/><path d="M42 31 52-8 68-21 79-9 74 21 60 42Z"/><path d="m65-20 10-28 2 35Z" fill="#e4c48f"/><path d="M6 56v34h10V58m24-1 7 32h11L54 51M-9 32q-29-10-21 20"/><path d="M51-6q-19 12-10 29m13-35-13 4" stroke="#d3a5bd" stroke-width="9"/><circle cx="69" cy="-4" r="2" fill="#735e68"/></g>
-    <g stroke="#b48b9c" stroke-width="2"><path d="M220 334v-37q-28 3-31-10t19-19q28-5 23 15l-9 5" fill="#e7b6c7"/><path d="m223 288 12 3-13 3" fill="#c4ac83"/><path d="M726 327v-27"/><path d="M711 298q14-29 29 0Z" fill="#dbc0d3"/><path d="M702 329h48"/></g>
-    <text x="84" y="321" fill="#a78993" font-size="8" font-family="monospace">NOTHING STRANGE HERE.</text>
-  `,'vignette-art');
+  const nothingExterior = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 848" preserveAspectRatio="xMidYMid slice" class="vignette-art" aria-hidden="true" focusable="false">
 
-  const houseDoorArt = `<svg viewBox="0 0 104 170" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M8 159V14Q8 8 14 8h76q6 0 6 6v145Z" fill="#fffaf6"/>
-      <path class="house-door-panel" d="M16 159V16h72v143Z" fill="#f4e7e7"/>
-      <path d="M25 28h54v54H25Zm0 68h54v51H25Zm5-63h43v44H30Zm0 68h43v41H30Z" stroke-width="1.45"/>
-      <circle cx="78" cy="89" r="3.8" fill="#c795a6"/><path d="M5 161h94l4 6H1Z" fill="#f6ece9"/>
+    <path fill="#f4e7d0" d="M0 0h1440v848H0z"/>
+    <path fill="#e9dfc9" d="M0 270l490-7 392 15 558-24v260H0z"/>
+    <circle fill="#fff4ce" cx="163" cy="104" r="35"/>
+    <path fill="#fff5df" d="m370 116 92-4 34-12 79 6 29 13 91 5-23 9-268-2zm553 69 81-7 46-13 69 7 22 13 95 4-25 12-279-4z"/>
+    <path fill="#a6b9ae" d="m0 335 104-12 92 13 125-10 91 15 104-14 92 10 118-12 104 9 106-13 70 18 119-8 102 8 113-17v138H0z"/>
+    <path fill="#8da496" d="M0 357l89-11 125 9 128-13 106 15 87-10 131 17 97-13 123 5 155-14 119 17 141-17 139 13v91H0z"/>
+    <path fill="#a6af9c" d="m0 353 195-14 134 15 167-13 344 24 237-17 363 30v470H0z"/>
+
+    <g transform="translate(-151 251) scale(1.75 1.5)">
+      <path fill="#a19b9b" d="m0 71 33-8 8 21-6 66H0z"/>
+      <path fill="#c3b4ac" d="m35 78 158 7v65H35z"/>
+      <path fill="#ab959a" d="m-9 77 58-47 147 27 21 31-171-8z"/>
+      <path fill="#7c7c88" d="m-9 77 58-47-12 50z"/>
+      <path fill="#d9d5be" d="m57 101 32 1v15l-32-1z"/>
+      <path fill="#6a566a" d="m112 99 26 2v47h-26z"/>
+    </g>
+    <path fill="#aaa993" d="m0 420 211-11 337 33 333-24 292 33 267-17v414H0z"/>
+    <path fill="#ded5b5" d="m0 517 212-39 353 5 164-6-190 39-307-16L0 551z"/>
+    <path fill="#c7c6a8" d="m0 606 276-47 116 33-134 22L0 721zm760-23 277-80 249 12 154-12v202l-292 6z"/>
+    <path fill="#bbae9d" d="m0 756 515-257 212-13 120 14L530 848H0z"/>
+    <path fill="#e5d2b1" d="m0 766 532-260 222-16 89 11L494 848H0z"/>
+    <path fill="#99828b" d="m63 735 56-27 415-8-32 32zm171-87 43-21 346-18-18 19z"/>
+    <path fill="#846776" d="m853 537 199-30 388 92v155l-278-127-354-47z"/>
+    <path fill="#927b88" d="m1130 663 310 99v86h-121l-155-103-179-63z"/>
+    <g transform="translate(-817 -182) scale(1.59)">
+    <path fill="#846776" d="m731 416 237-17 412 36 60 64-248 26-441-64-76-27z"/>
+    <path fill="#846776" d="m755 329 129 14 19 109-154-25z"/>
+    <path fill="#a97178" d="m753 369 121 8v69l-123-19z"/>
+    <path fill="#684f62" d="m753 377 123 11v17l-123-18z"/>
+    <path fill="#72586a" d="m769 392 77 8v13l-77-11z"/>
+    <path fill="#d09b8e" d="m871 344 397-25 98 33v108l-495-12z"/>
+    <path fill="#f8e7cc" d="m897 369 305-14v103l-305-11z"/>
+    <path fill="#d09b8e" d="m1202 355 164-9v114l-164-2z"/>
+    <path fill="#a97178" d="m897 438 469 13v12l-469-13z"/>
+    <path fill="#967584" d="m897 369 310-20 159-3v24l-480 13z"/>
+    <path fill="#846776" d="m897 383 305-13-305 37z"/>
+    <path fill="#f0dbc1" d="m1175 375 24-3v77l-24-1z"/>
+    <path fill="#6a5166" d="m733 348 125-56 326 42-287 43z"/>
+    <path fill="#a97178" d="m858 292 393 12 132 27-497 35z"/>
+    <path fill="#d8b7ac" d="m858 292 393 12 132 27-500 24z"/>
+    <path fill="#5c4759" d="m731 344 127-52 29 69 498-30v10l-499 34-155-20z"/>
+    <path fill="#5c4759" d="m885 361 500-30v10l-500 34z"/>
+    <path fill="#a07c77" d="m1143 303 2-48 21-4 17 8v46z"/>
+    <path fill="#c99d8c" d="m1145 255 21-4v53l-23-1z"/>
+    <path fill="#785d6b" d="m1142 253 24-5 19 8v5l-19-6-24 4z"/>
+    <path fill="#785b69" d="m898 386 109-7v70l-109-2z"/>
+    <path fill="#624956" d="m908 389 89-7v65l-89-2z"/>
+    <path fill="#466761" d="m957 389 35-2v60h-35z"/>
+    <path fill="#658880" d="m961 391 26-1v55h-26z"/>
+    <path fill="#7e555a" d="m979 419 6-.3v2.3h-6z"/>
+    <path fill="#c19484" d="m911 407 24-1v37l-24-1z"/>
+    <path fill="#e3a77f" d="M925 399h4v5h-4z"/>
+    <path fill="#d0aa91" d="m893 449 108 1 26 11-133-3z"/>
+    <path fill="#b38982" d="m894 458 133 3v5l-133-3z"/>
+    <path fill="#74535d" d="m1021 384 151-6v58l-151-2z"/>
+    <path fill="#7d9690" d="m1027 389 139-6v47l-139-1z"/>
+    <path fill="#b6c2ac" d="m1027 389 139-6v12l-139 4z"/>
+    <path fill="#658880" d="m1027 418 139-2v14l-139-1z"/>
+
+      <path fill="#443b47" d="m1043 430 4-9 10-5 6 1 2-3-2-4 1-6 5-4 6 1 3 3-1 5 3 3-4 3 2 4 8 5 4 6z"/>
+      <path fill="#443b47" d="m1110 429 5-8 10-5 9 1 9-6 2-6 7-4 6 3 1 7-4 6 1 4 10 9z"/>
+      <path fill="#d8cbb9" d="m1030 391 11-1-2 27-9 9zm130-6 6-1v39l-9-9z"/>
+
+    <path fill="#785760" d="m1071 387 3-.2v43l-3-.1zm47-2 3-.1v45h-3z"/>
+    <path fill="#e9c4a3" d="m1018 435 157 1v3l-157-1z"/>
+    <path fill="#a97178" d="m1203 383 163-8v85l-163-2z"/>
+    <path fill="#493d4b" d="m1214 391 152-7v76l-152-4z"/>
+    <path fill="#665060" d="m1220 420 146-9v49l-146-4z"/>
+    <path fill="#ae837d" d="m1214 391 9-.5v66l-9-.3zm137-6 10-.5v74l-10-.3z"/>
+    <path fill="#694c5d" d="m1197 378 186-11 16 8-184 13z"/>
+    <path fill="#a27b78" d="m1215 388 184-13v8l-184 12z"/>
+    <path fill="#806072" d="m1383 376 16-1v8l-16 1z"/>
+    <path fill="#624d5c" d="m879 448 18-2v12l-19-1z"/>
+    <path fill="#574858" d="m1253 453 15-12 33-1 10 6 16 3 5 8-1 6-12 3-64-1-8-4z"/>
+    <path fill="#a68985" d="m1267 449 9-6 22-1 10 6z"/>
+    <path fill="#5e4858" d="m1277 442 2 7-3 .2-1-6z"/>
+    <path fill="#c78a79" d="m1326 454 5 1 1 4-6-.2z"/>
+    <path fill="#466761" d="m1042 448 21-6 65 2 38-1 22 10-31 5-115-4z"/>
+    <path fill="#658880" d="m1048 451 9-7 13 2 7-5 25 6 12-4 18 2 14-4 24 8-15 3z"/>
+    <path fill="#b6827b" d="m905 442 11-1-2 8h-7z"/>
+    <path fill="#658880" d="m909 443-3-10 4 4 3-8 2 1-2 13z"/>
+  </g>
+    <path fill="#846776" d="m0 552 65-13 181 46 50 38-93-18L0 574z"/>
+    <path fill="#5e4b60" d="m0 232 27-47 16-14 8 9-28 43-8 93-15 16zm16 45 58-68 32-22 7 5-37 31-63 82z"/>
+    <path fill="#758b7e" d="m0 132 54-19 48 20 39-2 51 33-40 11-40-4-55 25-57 6zm0 53 23-8 36 18 50 1 27 13-60 18-49-12-27 10z"/>
+
+    <g transform="translate(950 665) scale(1.24)">
+      <path fill="#63586a" d="m-2 1 42 6-17 2-28-6z"/>
+      <path fill="#513e55" d="M-1-22h2v23h-2zm8-1h2L6-10l9 7-1 2L4-9z"/>
+      <path fill="#d17b79" d="m-17-31 14 3 11-4 1-15 5-8 9 1 6 7-4 4-8-4-1 17-7 10-16 1z"/>
+      <path fill="#f0bc9f" d="m25-50 7 5 2 7-4-2-5-4z"/>
+    </g>
+    <path fill="#a97f76" d="m977 662 12-5 11 3 5 10-16 4-11-5z"/>
+    <path fill="#dfae85" d="m982 660 7 13-5-1-5-10z"/>
+    <g font-family="Consolas, monospace" font-size="22">
+      <path fill="#fff5df" stroke="#5c4759" stroke-width="2" d="M750 344h182a9 9 0 0 1 9 9v30a9 9 0 0 1-9 9h-34l-15 22-1-22H750a9 9 0 0 1-9-9v-30a9 9 0 0 1 9-9Z"/>
+      <path fill="#fff5df" stroke="#5c4759" stroke-width="2" d="M983 369h82a9 9 0 0 1 9 9v30a9 9 0 0 1-9 9h-21l-16 19 1-19h-46a9 9 0 0 1-9-9v-30a9 9 0 0 1 9-9Z"/>
+      <text fill="#413544" x="757" y="376">They’re back!</text>
+      <text fill="#413544" x="990" y="401">Hide!</text>
     </g>
   </svg>`;
 
@@ -278,9 +397,10 @@
   };
 
   function houseMarkup() {
-    return `<button type="button" class="house-approach" data-house-approach><span>Walk to the house →</span><small>Surely this is the right address.</small></button><div class="vignette-window" data-house-front hidden><div class="vignette-field house-field">${nothingExterior}<div class="house-commotion" aria-label="Voices from inside"><span class="house-whisper whisper-one">“Oh no. They’re back!”</span><span class="house-whisper whisper-two">“Hide. HIDE!”</span></div><div class="vignette-objects">
-      <button type="button" class="house-door house-front-door" data-house-door>${houseDoorArt}<span>Go inside</span></button>
-    </div></div></div>
+    return `<button type="button" class="house-approach" data-house-approach><span>Walk to the house →</span><small>Surely this is the right address.</small></button><div class="vignette-window" data-house-front hidden><div class="vignette-field house-front-field">${nothingExterior}
+      <p class="sr-only">Voices inside say, “They’re back!” and “Hide!”</p>
+      <button type="button" class="house-front-door" data-house-door><span>Go inside</span></button>
+    </div></div>
     <div class="vignette-window" data-house-room hidden><div class="vignette-field house-field caught-room-field"></div></div>`;
   }
 
@@ -304,6 +424,7 @@
       field.innerHTML = `${art.svg}<div class="house-directions-layer" data-house-directions></div><div class="caught-hotspots">${art.hotspots.map(({id,x,y,width,height}) =>
         `<button type="button" class="caught-person" data-house-person="${id}" style="left:${x/10}%;top:${(y+65)/4.8}%;width:${width/10}%;height:${height/4.8}%" aria-label="Investigate ${caughtPeople[id].name.toLowerCase()}" aria-pressed="false" aria-haspopup="dialog"><span class="caught-tag">${caughtPeople[id].name}</span></button>`
       ).join('')}</div><span class="caught-count sr-only" role="status" aria-live="polite">Three unexpected guests. Find out who’s here.</span>`;
+      art.applyDaylight(field.querySelector('.caught-room-art'));
       room.insertAdjacentHTML('beforeend','<p class="homecoming-line" role="status"><span class="player-voice">YOU</span>“Hey honey, I’m home.”</p>');
       if (focus) field.querySelector('[data-house-person]').focus({preventScroll:true});
       field.querySelectorAll('[data-house-person]').forEach(button => {
@@ -385,51 +506,51 @@
     };
   }
 
-  const yardBackground = stationArtwork(`
-    <defs>
-      <linearGradient id="s-yard-sky" x2="0" y2="1"><stop stop-color="#09171f"/><stop offset=".64" stop-color="#23424c"/><stop offset="1" stop-color="#12252d"/></linearGradient>
-      <linearGradient id="s-yard-earth" x2=".16" y2="1"><stop stop-color="#172e35"/><stop offset="1" stop-color="#091820"/></linearGradient>
-    </defs>
-    <rect y="-65" width="1000" height="480" fill="url(#s-yard-sky)"/>
-    <path d="M0 144V85l68-15 37 7v50h40V55h24V34h13v21h39v59l77-17 36 7 42 29 83-6 33-28 84 7v30l54-10V66h61v41l65 12 20 22h66V99h40v50l62-31 56 13v130H0Z" fill="#142b35"/>
-    <path d="M0 169v-34l66-25 51 9 38 35 68-10 32-24 70-2 26 27 29-13 38 21 87-8 58-34 34 19 38-10 58 25 78 11 40-34 28 12 39-27 48 23 19 30 55 4v100H0Z" fill="#233d46"/>
-    <path d="m48 110 43 9m60-32h46m-46 8h28m485-9h15m180 30h12" fill="none" stroke="#658b8e" stroke-opacity=".31" stroke-width="2"/>
-    <path d="M745 146h255v36l-206-19Z" fill="#182e35"/>
-    <path d="M784 155h17m22 1h18m22 2h17m22 2h21m20 2h17" stroke="#79908c" stroke-opacity=".24" stroke-width="1.5"/>
-    <path d="M0 219c202-11 273 12 439 0s392 8 561-7v203H0Z" fill="url(#s-yard-earth)"/>
-  `, 'vignette-art yard-background');
-
-  const yardForeground = stationArtwork(`
-    <defs>
-      <linearGradient id="s-yard-cone" x2="0" y2="1"><stop stop-color="#badebf" stop-opacity=".32"/><stop offset=".64" stop-color="#9bd2bb" stop-opacity=".17"/><stop offset="1" stop-color="#a9d8bb" stop-opacity=".24"/></linearGradient>
-      <linearGradient id="s-yard-bench" x2="0" y2="1"><stop stop-color="#3c5b59"/><stop offset=".72" stop-color="#294446"/><stop offset="1" stop-color="#253a42"/></linearGradient>
-      <radialGradient id="s-yard-halo"><stop stop-color="#cffbd9" stop-opacity=".55"/><stop offset="1" stop-color="#a9d8bb" stop-opacity="0"/></radialGradient>
-      <radialGradient id="s-yard-light-pool"><stop stop-color="#b4dfb3" stop-opacity=".39"/><stop offset="1" stop-color="#a5c5a4" stop-opacity="0"/></radialGradient>
-      <pattern id="s-yard-fence" width="20" height="20" patternUnits="userSpaceOnUse"><path d="m0 0 20 20M20 0 0 20" stroke="#7f9c9b" stroke-opacity=".22" fill="none"/></pattern>
-      <clipPath id="s-yard-worktop"><path d="m105 266 57-37h676l63 37-24 12H127Z"/></clipPath>
-    </defs>
-    <path d="M0 131h1000v102H0Z" fill="url(#s-yard-fence)"/>
-    <path d="M0 131h1000M0 226h1000m-889 0V123m212 103V123m250 103V123m204 103V123m169 103V123" fill="none" stroke="#395861" stroke-width="4"/>
-    <path d="M0 127h1000m-888-3 2-10m211 11 2-11m251 10 2-10m197 10 2-10m165 10 2-10" fill="none" stroke="#567176" stroke-opacity=".55" stroke-width="1.5"/>
-    <path d="M0 236v-67l37 8 24-18 28 8 14 28 36-11 19 34m701 17 14-48 51 6 18-36 58 7v87" fill="#223b42" stroke="#10232b" stroke-width="3"/>
-    <g fill="none" stroke="#10242d" stroke-width="6"><ellipse cx="65" cy="212" rx="32" ry="12"/><ellipse cx="65" cy="207" rx="32" ry="12"/><ellipse cx="65" cy="202" rx="32" ry="12"/><ellipse cx="931" cy="224" rx="23" ry="8"/><ellipse cx="931" cy="219" rx="23" ry="8"/></g>
-    <path d="m7 241 25-11 31 8 24-5m9 57 27-3 17 7m560 18 30 2 14-7m140-18 26 4 19-11m-13-19 36-4 15-9 26 7m-909-49 11-8m-17 66 11-4 13 5m809 30 11-6 14 2" fill="none" stroke="#8c9e8f" stroke-width="1.5" stroke-opacity=".35" stroke-linecap="round"/>
-    <path d="M301 234V69q0-31 33-31h99" fill="none" stroke="#101f26" stroke-width="12"/>
-    <path d="M299 228V69q0-29 35-29h95" fill="none" stroke="#4e6463" stroke-width="2.5"/>
-    <path d="M127 277h750v15H127Zm19 15h13v45h-13Zm696 0h13v46h-13Z" fill="#1c3039" stroke="#344d50" stroke-width="1.8"/>
-    <path d="m105 266 57-37h676l63 37-24 12H127Z" fill="url(#s-yard-bench)" stroke="#627f75" stroke-width="1.6"/>
+  const yardBackground = `<svg class="vignette-art yard-background" viewBox="0 0 1440 848" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#15232c" d="M0 0h1440v848H0z"/>
+    <path fill="#25383d" d="M0 173 254 129 559 151 913 94 1440 153v315H0Z"/>
+    <path fill="#30464a" d="m0 244 307-29 408 28 420-42 305 40v230H0Z"/>
+    <!-- A distant repair shed and angular scrap piles beyond the fence. -->
+    <path fill="#172b32" d="m951 192 265-38 224 93v188H941Z"/>
+    <path fill="#3c5050" d="m929 195 285-53 226 85v15l-224-76-277 44Z"/>
+    <path fill="#344a49" d="m1004 235 126-15v133l-126 11Z"/>
+    <path fill="#0f242c" d="m1018 242 97-13v127l-97 8Z"/>
+    <path fill="#819a84" d="m1039 244 50-6v8l-50 6Z"/>
+    <path fill="#755e4d" d="m1260 234 62 15v34l-62-11Z"/>
+    <path fill="#1b3036" d="M0 370 71 316 107 324 155 265 217 290 231 345 289 316 353 372 438 338 499 401H0Z"/>
+    <path fill="#32474a" d="m65 319 42 5 48-59 17 52-64 48Zm164 27 60-30 28 27-56 27Z"/>
+    <path fill="#3b4741" d="m0 415 529-27 371 17 540-19v462H0Z"/>
+    <path fill="#273737" d="m0 520 619-76 821 39v365H0Z"/>
+    <path fill="#485149" d="m285 848 273-402 176-31 122 19 221 414Z"/>
+    <path fill="#343f3c" d="m406 848 227-410 39-8-158 418Zm384-418 26 3 139 415h-66Z"/>
+    <g fill="none" stroke="#52625b" stroke-width="2" opacity=".48"><path d="m0 324 1440 35M0 404l1440 12"/>${Array.from({length:24},(_,i)=>`<path d="m${i*64-62} 328 84 82m0-82-84 82"/>`).join('')}</g>
+    <path fill="#728075" d="M94 319h5v102h-5Zm319 9h5v84h-5Zm398 10h5v76h-5Zm396 7h5v83h-5Z"/>
+    <!-- Cables frame the clearing; the lamp is the single dominant light. -->
+    <path d="M-20 31Q330 192 707 101T1460 65M-20 49Q325 207 707 114T1460 83" fill="none" stroke="#0c1b24" stroke-width="6"/>
+    <path fill="#182d32" d="M704 145h14v300h-14Z"/>
+    <path fill="#57716b" d="M704 145h3v300h-3Z"/>
+    <path fill="#344d4c" d="m707 146-85-17 4-12 89 14Z"/>
     <g class="yard-lamp-light">
-      <path d="m412 52 44 0 317 185q40 21 8 35H162q-25-3 3-36Z" fill="url(#s-yard-cone)"/>
-      <ellipse cx="452" cy="252" rx="352" ry="31" fill="url(#s-yard-light-pool)" clip-path="url(#s-yard-worktop)"/>
-      <ellipse cx="433" cy="49" rx="48" ry="29" fill="url(#s-yard-halo)"/>
+      <path fill="#637466" opacity=".32" d="m627 133 67 3 438 529-922-44Z"/>
+      <path fill="#9ba083" opacity=".22" d="m641 135 41 1 286 464-638-22Z"/>
+      <path fill="#d9d3a4" d="m622 128 74 8-6 8-70-7Z"/>
     </g>
-    <path d="m407 48 8-16 29-3 15 19-6 6h-41Z" fill="#354746" stroke="#7e9383" stroke-width="2"/>
-    <path class="yard-lamp-light" d="M413 51h39" stroke="#cde9b8" stroke-width="3" stroke-linecap="round"/>
-    <path d="m420 36 7-2m20 6 2 3m-32 12v4m29-5v5" stroke="#977a67" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="m140 265 24-16m-9 20 34-1 8-3m52-34-31 33m171-14 11-5 19 1m61-15 5 10m-33 30 15-1m186-15 22-2 8-5m115 16 21 2m40-15 11 11m-581 25 25-.7m110 .7 8-.7m336 0 26-.7m75-4-17 4" fill="none" stroke="#b3c1a0" stroke-width="1.6" stroke-opacity=".34" stroke-linecap="round"/>
-    <path d="m154 273 9-.2 5-2m68-13 22-2m315 10 13-1 8-6 9 3m186-27 16 1 7 3m-85 47 18 1m23-1 5-1" fill="none" stroke="#be8769" stroke-width="2.3" stroke-linecap="round" opacity=".65"/>
-    <path d="M116 290v-14m0 9-9-11m778 19 4-17m30-3 9-21m-14 15-5-10m-683 54 4-14m-7 10-10-10" stroke="#7e9177" stroke-opacity=".59" stroke-width="2" fill="none"/>
-  `, 'vignette-art yard-foreground');
+    <path fill="#152a30" d="m10 537 91-73 102 37 50 131-144 31Zm1185-35 111-62 134 73v168l-205-57Z"/>
+    <path fill="#3f5552" d="m10 537 91-73 39 19-60 67Zm1200-43 96-54 42 25-101 55Z"/>
+    <path fill="#806958" d="m56 557 52-14 33 22-56 13Zm1237-40 64-22 17 13-56 24Z"/>
+    <g fill="none" stroke="#0e252c" stroke-width="18"><ellipse cx="1245" cy="605" rx="49" ry="36"/><ellipse cx="1195" cy="635" rx="38" ry="29"/></g>
+    <!-- Long, hard shadows anchor the bench and its found objects. -->
+    <path fill="#182b2e" d="m281 592 810 11 276 217-284 28-506-5-390-35Z"/>
+    <path fill="#627064" d="m213 541 149-37 684 2 166 57-119 29-763-12Z"/>
+    <path fill="#83907b" d="m213 541 149-37 431 1-53 55-410 20Z"/>
+    <path fill="#4a5b54" d="m793 505 253 1 166 57-119 29-353-32Z"/>
+    <path fill="#223b3e" d="m230 580 863 12 119-29v24l-119 30-863-13Z"/>
+    <path fill="#9aa48a" d="m230 580 863 12v3l-863-12Z"/>
+    <path fill="#142b31" d="M278 601h23l-21 163h-30Zm766 12h23l25 151h-31Z"/>
+    <path fill="#4f665d" d="M278 601h4l-23 163h-9Zm766 12h4l21 151h-8Z"/>
+    <path fill="#0b2029" d="m0 733 126-35 182 150H0Zm1157 115 128-115 155 26v89Z"/>
+    <path class="junk-edge" d="m44 734 81-22 61 50m1105-10 43 10" stroke="#78a89c" stroke-width="2" fill="none"/>
+  </svg>`;
 
   const junkObject = drawing => `<svg viewBox="0 0 160 130" aria-hidden="true" focusable="false">${drawing}</svg>`;
 
@@ -472,7 +593,39 @@
   const yardPictures = {
     plant,
     secretbase: screen,
-    controllers: controller,
+    shield: junkObject(`
+      <path d="m41 44 11-15 57 1 14 13-6 44-13 19-23 15-26-18-12-24Z" fill="#685954" stroke="#ac9483" stroke-width="3"/>
+      <path d="m46 40 16-14 46 1 12 12-6 43-11 19-22 15-24-18-12-24Z" fill="#79776b" stroke="#bfb299" stroke-width="2.6"/>
+      <path d="m52 44 12-11 40 1 10 9-5 34-9 18-19 13-19-15-10-23Z" fill="#434f4d" stroke="#9f9b83" stroke-width="2"/>
+      <path d="m53 50 23 9m36-9-22 9M59 82l16-7m29 11-15-11m-8 8v23m1-69v18" fill="none" stroke="#9a9480" stroke-width="2"/>
+      <path d="m47 57 9 4-2 6m55-32-6 8m-6 56-1-8 8-3m-47 5 11-4 5 5" fill="none" stroke="#bc8069" stroke-width="2"/>
+      <circle cx="81" cy="67" r="13" fill="#302f35" stroke="#beb096" stroke-width="2"/>
+      <circle class="controller-lamp" cx="81" cy="67" r="8" fill="#ec9e77" stroke="#ffd4ad" stroke-width="2"/>
+      <path d="m69 112-3 5-12-2m53-1 12-4m-84 2 7-3" stroke="#ad947b" fill="none" stroke-width="2"/>`),
+    movingout: junkObject(`
+      <path d="m22 78 69-30 45 23 2 17-70 29-44-19Z" fill="#8d745d" stroke="#bba68c" stroke-width="2.5"/>
+      <path d="m22 78 68-31 47 24-70 31Z" fill="#a2886c" stroke="#cab59a" stroke-width="2.1"/>
+      <path d="m33 82 18 8 71-27-16-8Zm45 16 11-5 2 14-11 5Z" fill="#766a5a" opacity=".85"/>
+      <path d="m67 101 1 16m-43-28 39 17m8 2 63-26m-95-6 8-4m8-4 4-2m43 18 17-7-6-4m-80 19 5 6 12 2m77-16 8-4" fill="none" stroke="#c5ad91" stroke-width="1.6"/>
+      <path d="m64 72 15-9 15 5-15 9Z" fill="#626d6a" stroke="#b2a899" stroke-width="1.7"/>
+      <path d="m69 71 10-6 10 3-10 6Z" fill="#345254"/>
+      <path d="m19 85 3-6 7 2m93-13 4 8 11 1m-17 17 3-5 12-6" fill="none" stroke="#a76652" stroke-width="2"/>`),
+    ihateyou: junkObject(`
+      <path d="M104 83c35 8 22 23 3 27-25 6-68-7-87 1l-7 6m103-15c18-3 28 4 21 12l-9 2" fill="none" stroke="#9e9d8b" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="m46 57 18-22 51 47-2 9-8 5Z" fill="#625a66" stroke="#aa9aaa" stroke-width="2.5"/>
+      <path d="m57 58 52 32m-22-21 9 6-3 4-8-7Zm-10-8 11 10" fill="none" stroke="#b5a5ae" stroke-width="1.7"/>
+      <path d="M42 61c-17-8-21-19-13-31 7-10 22-13 33-4 11 8 10 20 2 29l-9 8Z" fill="#777a71" stroke="#bbb6a1" stroke-width="2.5"/>
+      <path d="m27 41 31 17M30 34l33 17M35 28l32 16m-25-20 24 13M31 49l21 11m-15-8 15-26m-8 31 17-26m-8 28 14-22" fill="none" stroke="#3c5152" stroke-width="1.4"/>
+      <path d="m48 60 9-3 7 4-6 5m43 24 4-4 11-1m-20-17 5 4" fill="none" stroke="#c18369" stroke-width="2"/>`),
+    myecho: junkObject(`
+      <path d="m28 85 30-15 45 13-1 26-54 8-25-14Z" fill="#5d706c" stroke="#a6ac95" stroke-width="2.2"/>
+      <path d="m31 85 18 10 52-11m-52 11v21m55-19 22 3 13-9 10 4m-115 4 8 5m-8 1 9 6" fill="none" stroke="#afb39b" stroke-width="1.6"/>
+      <path d="M55 84q14-3 15-20l-5-15 10-8 16 14-9 17-8 18Z" fill="#967e68" stroke="#bda98d" stroke-width="2"/>
+      <path d="m70 67-4-18 56-27 17 32-12 22-53-1Z" fill="#9b7f66" stroke="#baa38a" stroke-width="2.4"/>
+      <ellipse cx="126" cy="47" rx="14" ry="28" transform="rotate(13 126 47)" fill="#6d6659" stroke="#cfb295" stroke-width="2.5"/>
+      <ellipse cx="127" cy="47" rx="8" ry="19" transform="rotate(13 127 47)" fill="#31494a"/>
+      <path d="m71 55 41-20m-34 29 30-9m-18-13 6 4 8-7m20-17 4 9 10 4m-47 54 5 7-5 6" fill="none" stroke="#be9b80" stroke-width="2"/>
+      <path d="m58 101 13-2m-11 7 10-2m9-6 13-2m-11 6 10-2" stroke="#3a514e" stroke-width="1.7"/>`),
     uprooted: junkObject(`
       <path d="m24 96 16-14 29 2 14-14 30 4 25 15-3 20-34 9-24-5-14 5-37-9Z" fill="#796359" stroke="#a48c77" stroke-width="2"/>
       <path d="m27 95 36 5 15-8 27 5 29-9m-71 13 .3 17m38-22-.3 21m-70-12 21 4m60-3 14-2m-91-15 13-6 10 3m27-4 13-9m22 20 9 5" fill="none" stroke="#c19b83" stroke-width="1.5"/>
@@ -555,7 +708,6 @@
       <div class="vignette-field yard-field">
         ${yardBackground}
         <div class="yard-directions-layer" data-yard-directions></div>
-        ${yardForeground}
         <div class="yard-objects" data-yard-objects></div>
         <button type="button" class="yard-lever" data-yard-shuffle aria-label="Pull lever for the next three objects">
           <svg viewBox="0 0 108 119" aria-hidden="true" focusable="false">
@@ -588,20 +740,20 @@
     const lever = root.querySelector('[data-yard-shuffle]');
     const objects = root.querySelector('[data-yard-objects]');
     const status = root.querySelector('[data-yard-status]');
-    const catalog = window.experimentCatalog ?? ['plant', 'secretbase', 'controllers'].map(id => ({ id, ...previews[id] }));
+    const catalog = window.experimentCatalog ?? ['plant', 'secretbase'].map(id => ({ id, ...previews[id] }));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let deck = [];
     let lastBatch = [];
     let pullTimer;
     lever.hidden = catalog.length <= yardSlots.length;
 
-    function shuffleDeck() {
+    function shuffleDeck(recentCards) {
       const cards = [...catalog];
       for (let index = cards.length - 1; index > 0; index--) {
         const other = Math.floor(Math.random() * (index + 1));
         [cards[index], cards[other]] = [cards[other], cards[index]];
       }
-      const lastIds = new Set(lastBatch.map(card => card.id));
+      const lastIds = new Set(recentCards.map(card => card.id));
       return [...cards.filter(card => !lastIds.has(card.id)), ...cards.filter(card => lastIds.has(card.id))];
     }
 
@@ -616,7 +768,7 @@
       item.setAttribute('aria-expanded', 'false');
       item.innerHTML = `${picture}<span class="yard-object-tag"></span>`;
       const tag = item.querySelector('.yard-object-tag');
-      const label = ({ plant: 'Water the plant', secretbase: 'Switch on the TV', controllers: 'Test the controller' })[entry.id];
+      const label = ({ plant: 'Water the plant', secretbase: 'Switch on the TV', shield: 'Test the shield' })[entry.id];
       tag.textContent = label ?? entry.title;
       if (label) item.setAttribute('aria-label', `${label} · ${entry.title}`);
 
@@ -627,7 +779,7 @@
           press = Math.min(3, press + 1);
           item.querySelector(`[data-growth="${press}"]`).classList.add('plant-grown');
           line = ['A new leaf.', 'Two more leaves.', 'The roots have soaked up the water.'][press - 1];
-        } else if (entry.id === 'controllers') {
+        } else if (entry.id === 'shield') {
           const lamps = [
             { color: '#c1e097', name: 'green' }, { color: '#e6a5df', name: 'pink' },
             { color: '#9cdedc', name: 'blue' }, { color: '#ec9e77', name: 'amber' }
@@ -647,8 +799,17 @@
 
     function showBatch() {
       popup.close();
-      if (!deck.length) deck = shuffleDeck();
-      lastBatch = deck.splice(0, yardSlots.length);
+      const batch = deck.splice(0, yardSlots.length);
+      const batchSize = Math.min(catalog.length, yardSlots.length);
+      if (batch.length < batchSize) {
+        deck = shuffleDeck([...lastBatch, ...batch]);
+        const batchIds = new Set(batch.map(card => card.id));
+        const nextCards = deck.filter(card => !batchIds.has(card.id)).slice(0, batchSize - batch.length);
+        batch.push(...nextCards);
+        const usedIds = new Set(nextCards.map(card => card.id));
+        deck = deck.filter(card => !usedIds.has(card.id));
+      }
+      lastBatch = batch;
       objects.replaceChildren();
       lastBatch.forEach(addObject);
       status.textContent = `On the bench: ${lastBatch.map(card => card.title).join(', ')}.`;
@@ -711,11 +872,6 @@
       title: 'Secret Base',
       text: 'A small game about finding your way into a secret base in the woods.',
       picture: screen
-    },
-    controllers: {
-      title: 'Alt-Controller Games',
-      text: 'A collection of games built around physical inputs and unusual controllers.',
-      picture: controller
     }
   };
 
@@ -728,6 +884,7 @@
     let preferredSide;
     let projectId;
     let afterClose;
+    let disposed=false, revealing=false;
 
     function position() {
       if (!anchor || element.hidden) return;
@@ -812,23 +969,28 @@
       open(target, config);
     }
 
-    function project(target, id, config) {
+    async function project(target, id, config) {
+      if(revealing||disposed)return;
+      if(!discovered.has(id)){
+        revealing=true;
+        element.hidden=true;
+        options.onPopupChange?.(true);
+        try{await options.onDiscover?.(id);}finally{revealing=false;}
+        if(disposed||!target.isConnected)return;
+        discovered.add(id);
+      }
       const info = config.preview ?? previews[id];
       const meta = window.portfolioPreviewData?.[id];
       element.setAttribute('aria-label', info.title);
       element.classList.remove('station-dialogue-popup');
       closeButton.setAttribute('aria-label', 'Close project preview');
-      content.innerHTML = `<div class="station-preview-image" data-preview-art="${id}">${info.picture}</div>
+      content.innerHTML = `<div class="station-preview-image" data-preview-art="${id}">${meta?.picture || info.picture}</div>
         <h2>${info.title}</h2>
           <ul class="project-tags" aria-label="Project type, platform and tools">${(meta?.tags||[]).map(tag=>`<li>${tag}</li>`).join('')}</ul>
         ${config.line ? `<p class="station-preview-reaction" role="status">${config.line}</p>` : ''}
           <p>${meta?.text||info.text}</p>
         <button type="button" data-station-details="${id}">Read project <span aria-hidden="true">→</span></button>`;
       open(target, config, id);
-      if (!discovered.has(id)) {
-        discovered.add(id);
-        options.onDiscover?.(id);
-      }
     }
 
     function escape(event) {
@@ -852,6 +1014,7 @@
       close,
       isAnchoredTo: target => target === anchor,
       destroy() {
+        disposed=true;
         observer.disconnect();
         document.removeEventListener('keydown', escape);
       }
@@ -898,7 +1061,7 @@
     root.dataset.motion = String(options.motion !== false);
     root.setAttribute('aria-labelledby', 'journey-vignette-heading');
     root.innerHTML = `
-      <h1 class="sr-only" id="journey-vignette-heading" tabindex="-1">${station.title}</h1>
+      <h1 class="sr-only" id="journey-vignette-heading" tabindex="-1">${window.portfolioChapters?.[id]?.name||station.title}</h1>
       ${station.markup()}
       <section class="station-popover" role="dialog" hidden>
         <button type="button" class="station-popover-close" data-preview-close aria-label="Close preview">×</button>
@@ -917,5 +1080,12 @@
     if (!motion) activeStation.cleanup?.pause?.();
   }
 
-  window.portfolioStations = { mount, destroy, setMotion, previewArtwork: id => id==='experiments' ? `<div class="stop-object-montage">${plant}${screen}${controller}</div>` : previews[id]?.picture || yardBackground, closePreview: () => activeStation?.popup.close() };
+  function previewArtwork(id) {
+    const picture = window.portfolioPreviewData?.[id]?.picture;
+    if (picture) return picture;
+    if (id === 'experiments') return `<div class="stop-object-montage">${plant}${screen}${controller}</div>`;
+    return previews[id]?.picture || yardBackground;
+  }
+
+  window.portfolioStations = { mount, destroy, setMotion, previewArtwork, closePreview: () => activeStation?.popup.close() };
 }());

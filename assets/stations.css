@@ -71,10 +71,7 @@
 }
 
 .vignette-pot,
-.vignette-note,
-.hotpot-entrance,
-.house-door,
-.house-person {
+.vignette-note {
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -83,43 +80,54 @@
   transform: translateX(-50%);
 }
 
-.hotpot-entrance {
-  top: 4%;
+.hotpot-look-up {
+  position: absolute;
+  left: 68%;
+  top: 48%;
+  padding: 9px 14px;
+  border: 1px solid #c09976;
+  border-radius: 3px;
+  background: #392f35;
+  color: #ffe0af;
+  font: 600 clamp(12px, 1.05vw, 15px)/1.3 system-ui, sans-serif;
+}
+
+.apartment-entry { inset: 0; height: 100%; }
+
+.apartment-entry .hotpot-entrance {
+  position: absolute;
+  left: 58.25%;
+  top: 45%;
+  width: 8%;
+  height: 13%;
+  transform: translate(-50%, -50%);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.apartment-entry .hotpot-entrance span {
+  position: absolute;
   left: 50%;
-  width: 26%;
-  border-radius: 10%;
+  top: 112%;
+  max-width: none;
+  transform: translateX(-50%);
+  border-color: #c09976;
+  background: #392f35;
+  color: #ffe0af;
 }
 
-.hotpot-entrance span { margin-top: -5px; }
-.hotpot-look-up{position:absolute;left:68%;top:48%;padding:12px 17px;border:1px solid #ddbb8b88;border-radius:3px;background:#3a303bd9;color:#f3d8b1;text-align:left;box-shadow:0 4px 14px #0005;}
-.hotpot-look-up span{display:block;font:20px Georgia,serif;}
-.hotpot-look-up small{display:block;margin-top:6px;font:10px/1.4 system-ui,sans-serif;}
-.apartment-entry{inset:0;height:100%;}
-.apartment-entry .hotpot-entrance{left:57.8%;top:48.4%;width:8.6%;}
-.apartment-entry .hotpot-entrance span{margin-top:5px;}
 .hotpot-entrance:disabled { opacity: 1; }
-.hotpot-entrance:hover svg,
-.hotpot-entrance:focus-visible svg { filter: drop-shadow(0 0 7px #f7c995a0); }
-
-.scene-snow {
-  animation: vignette-snow 5s linear infinite;
-}
-
-g:nth-child(even) > .scene-snow {
-  animation-duration: 6.5s;
-  animation-delay: -2.3s;
-}
-
-@keyframes vignette-snow {
-  0% { transform: translate(0, -24px); opacity: .2; }
-  20%, 77% { opacity: 1; }
-  100% { transform: translate(15px, 45px); opacity: .2; }
+.apartment-entry .hotpot-entrance:hover,
+.apartment-entry .hotpot-entrance:focus-visible {
+  border-color: #ffddb0;
+  background: #ffddb021;
 }
 
 .vignette-pot {
-  top: 36.6%;
-  left: 53%;
-  width: 16%;
+  top: 52%;
+  left: 53.3%;
+  width: 14%;
   border-radius: 38%;
 }
 
@@ -177,7 +185,7 @@ g:nth-child(even) > .scene-snow {
 
 .vignette-ingredient {
   position: absolute;
-  top: var(--ingredient-y, 69.4%);
+  top: var(--ingredient-y);
   left: var(--ingredient-x);
   width: 6.8%;
   aspect-ratio: 1.3;
@@ -185,9 +193,9 @@ g:nth-child(even) > .scene-snow {
   transform: translate(-50%, -50%);
 }
 
-.vignette-ingredient[data-ingredient="mushroom"] { --ingredient-x: 33%; }
-.vignette-ingredient[data-ingredient="greens"] { --ingredient-x: 60.8%; --ingredient-y: 68.5%; }
-.vignette-ingredient[data-ingredient="tofu"] { --ingredient-x: 69.5%; --ingredient-y: 70.5%; }
+.vignette-ingredient[data-ingredient="mushroom"] { --ingredient-x: 40.5%; --ingredient-y: 67%; }
+.vignette-ingredient[data-ingredient="greens"] { --ingredient-x: 66%; --ingredient-y: 65.2%; }
+.vignette-ingredient[data-ingredient="tofu"] { --ingredient-x: 61%; --ingredient-y: 70.3%; }
 
 .vignette-ingredient svg {
   position: absolute;
@@ -211,12 +219,44 @@ g:nth-child(even) > .scene-snow {
 .vignette-ingredient:disabled { opacity: 1; cursor: default; }
 .vignette-ingredient[data-cooking] { z-index: 2; }
 .ingredient-added .ingredient-food { visibility: hidden; }
-.vignette-ingredient{outline:1px dashed #f8d9a7b3;outline-offset:5px;background:radial-gradient(ellipse,#f6ce8f38,transparent 70%);}
-.vignette-ingredient .ingredient-label{position:absolute;left:50%;top:102%;transform:translateX(-50%);padding:4px 8px;background:#f0d4a7;color:#49362b;border:1px solid #b8905f;box-shadow:1px 2px 2px #0003;font:600 clamp(9px,.8vw,12px)/1.2 system-ui,sans-serif;}
-.vignette-ingredient:hover:not(:disabled),.vignette-ingredient:focus-visible{outline:2px solid #ffdfac;filter:brightness(1.12);}
-.vignette-ingredient:disabled{outline-color:transparent;background:none;}
-.ingredient-added .ingredient-label{opacity:.65;background:#b9a17f;}
-.table-instruction{position:absolute;left:53%;top:84%;transform:translateX(-50%);color:#e7caa4;font:italic clamp(10px,1vw,15px)/1.4 Georgia,serif;white-space:nowrap;}
+.vignette-ingredient .ingredient-label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  max-width: none;
+  white-space: nowrap;
+  padding: 4px 7px;
+  border: 1px solid #c09976;
+  border-radius: 2px;
+  background: #533b34;
+  color: #ffe4bb;
+  font: 600 clamp(10px, .85vw, 13px)/1.2 system-ui, sans-serif;
+}
+
+.vignette-ingredient[data-ingredient="greens"] .ingredient-label {
+  top: auto;
+  bottom: 94%;
+}
+
+.vignette-ingredient:hover:not(:disabled) .ingredient-label,
+.vignette-ingredient:focus-visible .ingredient-label {
+  background: #f7d5a3;
+  color: #3b2927;
+}
+
+.ingredient-added .ingredient-label { opacity: .72; }
+
+.table-instruction {
+  position: absolute;
+  left: 53%;
+  top: 83%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: #f3d5ad;
+  font: 500 clamp(11px, 1vw, 15px)/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+}
 .hotpot-dining .vignette-objects{z-index:2;}
 .kitchen-directions-layer{position:absolute;inset:0;z-index:1;}
 
@@ -224,21 +264,6 @@ g:nth-child(even) > .scene-snow {
   --scene-accent: #934d68;
 }
 
-.house-door {
-  left: 50%;
-  top: 30%;
-  width: 10.3%;
-  border-radius: 5px;
-  color: #a66c82;
-}
-
-.house-next-door {
-  left: 66%;
-  top: 32%;
-  width: 8.7%;
-}
-.house-front-door{top:56%;width:6%;}
-.house-front-door span{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);}
 .house-approach{position:absolute;left:68%;top:49%;border:1px solid #ba91a0;border-radius:3px;padding:12px 17px;background:#fff9f1ed;color:#865b6e;text-align:left;box-shadow:0 3px 10px #94758233;}
 .house-approach span{display:block;font:19px Georgia,serif;}
 .house-approach small{display:block;margin-top:6px;font:10px/1.4 system-ui,sans-serif;}
@@ -246,39 +271,6 @@ g:nth-child(even) > .scene-snow {
 .caught-hotspots{z-index:2;}
 .homecoming-line{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#fffaf4e8;color:#8c6177;border:1px solid #d9bdc9;border-radius:4px;font:italic clamp(16px,1.4vw,22px)/1.3 Georgia,serif;white-space:nowrap;pointer-events:none;animation:homecoming 4s ease both;}
 @keyframes homecoming{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
-
-.house-locked-door { color: #bd94a2; }
-.house-door svg { display: block; width: 100%; }
-.house-door:focus-visible .house-door-panel,
-.house-door:hover .house-door-panel { fill: #ead4db; }
-
-.vignette-nothing .vignette-objects button span {
-  border-color: #c499a9;
-  background: #fffaf6;
-  color: #754158;
-}
-
-.house-person {
-  left: 45%;
-  top: 27%;
-  width: 13.4%;
-  border-radius: 18%;
-  color: #a66c82;
-}
-
-.house-person svg {
-  overflow: visible;
-  transform-origin: 50% 87%;
-  transition: transform .2s ease, filter .2s ease;
-}
-
-.person-delivery { top: 33%; width: 13%; }
-
-.house-person:hover svg,
-.house-person.person-speaking svg {
-  transform: rotate(-4deg) scale(1.04);
-  filter: drop-shadow(1px 2px #c598ab70);
-}
 
 .caught-room-field>svg { display:block; width:100%; height:100%; }
 .caught-hotspots { position:absolute; inset:0; pointer-events:none; }
@@ -365,7 +357,6 @@ g:nth-child(even) > .scene-snow {
 }
 
 .yard-background,
-.yard-foreground,
 .yard-directions-layer,
 .yard-objects {
   position: absolute;
@@ -373,7 +364,6 @@ g:nth-child(even) > .scene-snow {
 }
 
 .yard-directions-layer { z-index: 1; }
-.yard-foreground { z-index: 2; pointer-events: none; }
 .yard-objects, .yard-lever { z-index: 3; }
 
 .yard-lamp-light {
@@ -390,7 +380,7 @@ g:nth-child(even) > .scene-snow {
 .yard-object,
 .yard-lever {
   position: absolute;
-  top: 68%;
+  top: 68.5%;
   left: var(--yard-slot);
   width: 16%;
   min-width: 44px;
@@ -494,15 +484,6 @@ g:nth-child(even) > .scene-snow {
 
 .crt-glow { opacity: .08; transition: opacity .16s ease-out; }
 .yard-object.has-signal .crt-glow { opacity: .92; }
-
-@media (max-aspect-ratio: 1 / 1) {
-  .yard-field {
-    width: max(100cqw, 460px);
-    height: max(48cqw, 220.8px);
-  }
-
-  .yard-lever { left: 79%; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .yard-closeup:not([hidden]),
@@ -689,22 +670,94 @@ g:nth-child(even) > .scene-snow {
 .house-approach{left:50%;top:51%;transform:translateX(-50%);background:#75465c;color:#fff7ec;border:2px solid #f7e4d3;border-radius:5px;text-align:center;padding:15px 23px;box-shadow:0 4px 0 #4b3441,0 8px 24px #5b39443b;}
 .house-approach span{font-size:22px;}.house-approach small{color:#f2d8df;}
 .house-approach:hover,.house-approach:focus-visible{background:#985c77;}
-.house-commotion{position:absolute;inset:0;pointer-events:none;}
-.house-whisper{position:absolute;max-width:235px;padding:10px 15px;border:2px solid #b28c9d;border-radius:14px;background:#fffaf5;color:#75465c;font:italic clamp(15px,1.3vw,21px)/1.3 Georgia,serif;box-shadow:0 3px 0 #ceb1bf66;animation:house-hush 2.8s ease-in-out infinite alternate;}
-.house-whisper:after{content:'';position:absolute;left:65%;bottom:-10px;width:15px;height:15px;transform:skewY(-35deg);border-right:2px solid #b28c9d;background:#fffaf5;}
-.whisper-one{left:22%;top:34%;}.whisper-two{right:23%;top:42%;animation-delay:.6s;}
-@keyframes house-hush{0%,60%{translate:0 0;rotate:0deg}70%{translate:2px -2px;rotate:1deg}80%,100%{translate:0 0;rotate:0deg}}
-.homecoming-line{bottom:19%;z-index:3;padding:15px 26px 19px;background:#fffaf4;color:#7a4d65;border:2px solid #bb92a5;border-radius:16px;font:italic clamp(23px,2vw,32px)/1.3 Georgia,serif;box-shadow:0 5px 0 #a2799026;animation:player-arrival .3s ease-out both;}
+.homecoming-line{bottom:8%;z-index:3;padding:15px 26px 19px;background:#fffaf4;color:#7a4d65;border:2px solid #bb92a5;border-radius:16px;font:22px/1.3 Consolas,monospace;box-shadow:3px 4px 0 #b88b9a26;animation:player-arrival .3s ease-out both;}
 .homecoming-line:after{content:'';position:absolute;left:51%;bottom:-15px;width:23px;height:23px;background:#fffaf4;border-right:2px solid #bb92a5;border-bottom:2px solid #bb92a5;transform:skewY(34deg);}
 .player-voice{display:block;font:10px/1.3 ui-monospace,monospace;letter-spacing:2px;margin-bottom:6px;}
 @keyframes player-arrival{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){.house-whisper,.homecoming-line{animation:none;}}
-.journey-vignette[data-motion="false"] .house-whisper{animation:none;}
-
-.whisper-one{left:28%;top:33%;}.whisper-two{right:34%;top:37%;}
-.window-rush{animation:window-scramble 3.5s ease-in-out infinite;}.rush-two{animation-delay:-1.5s;}
-@keyframes window-scramble{0%,25%{translate:0 0}48%,80%{translate:40px 15px}100%{translate:0 0}}
-@media(prefers-reduced-motion:reduce){.window-rush{animation:none;}}
-.journey-vignette[data-motion="false"] .window-rush{animation:none;}
-
 .house-approach{top:43%;}
+
+/* The approved close-up art uses a 1440 by 848 frame. Keep hotspots on that frame. */
+.house-front-field,
+.hotpot-field,
+.hotpot-kitchen-field,
+.yard-field {
+  width: max(100cqw, calc(100cqh * 1440 / 848));
+  height: max(100cqh, calc(100cqw * 848 / 1440));
+}
+
+.house-front-door {
+  position: absolute;
+  left: 50.8%;
+  top: 57%;
+  width: max(4%, 44px);
+  height: max(11%, 44px);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.house-front-door:hover,
+.house-front-door:focus-visible {
+  border-color: #fff5df;
+  background: #fff5df30;
+}
+
+.house-front-door span {
+  position: absolute;
+  top: 108%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 5px 10px;
+  color: #413544;
+  border: 1px solid #5c4759;
+  border-radius: 3px;
+  background: #fff5df;
+  font: 600 clamp(11px, 1vw, 14px)/1.2 system-ui, sans-serif;
+}
+
+.vignette-nothing .station-dialogue-popup {
+  border-color: #a67587;
+  background: #fff5df;
+  color: #413544;
+}
+
+.vignette-nothing .station-dialogue-popup p,
+.vignette-nothing .caught-tag {
+  font-family: Consolas, monospace;
+}
+
+.vignette-nothing .caught-tag {
+  background: #fffaf5;
+  border-color: #d5b3bf;
+  color: #936d7e;
+}
+
+.hotpot-kitchen-field .vignette-objects {
+  inset: 0;
+  height: auto;
+}
+
+.yard-object svg {
+  filter: drop-shadow(0 0 1px #92cfc5) drop-shadow(0 2px 2px #14242c9e);
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .house-front-field,
+  .hotpot-field,
+  .hotpot-kitchen-field,
+  .yard-field {
+    width: max(100cqw, 430px);
+    height: max(calc(100cqw * 848 / 1440), 253.22px);
+  }
+
+  .vignette-nothing [data-house-front] { background: #e9dfc9; }
+  .vignette-nothing [data-house-room] { background: #edd7bd; }
+  .vignette-hotpot .hotpot-dining { background: linear-gradient(#2b282d 50%, #362d31 50%); }
+  .vignette-hotpot .hotpot-exterior { background: linear-gradient(#263951 50%, #46596d 50%); }
+  .hotpot-look-up { left: 55%; }
+  .homecoming-line { font-size: clamp(15px, 4.1vw, 22px); }
+  .table-instruction { top: 90%; }
+}
