@@ -157,7 +157,7 @@ body{--story-font:Consolas,monospace;--label-font:Consolas,monospace;background:
 .station-preview-image .collection-note>span{display:block;font-size:9px;line-height:1.3;padding:2px 0}
 .station-preview-image .collection-note{padding:5px}
 #route-bar[data-state="flying"] .steering-wheel svg{animation:mountain-steering 22s ease-in-out both}
-@keyframes mountain-steering{0%,18%,29%,77%,100%{transform:rotate(0)}42%{transform:rotate(16deg)}61%{transform:rotate(-18deg)}}
+@keyframes mountain-steering{0%,18%,29%,80%,100%{transform:rotate(0)}43%{transform:rotate(4deg)}62%{transform:rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){#route-bar[data-state="flying"] .steering-wheel svg{animation:none}}
 #journey[data-motion="false"] #route-bar[data-state="flying"] .steering-wheel svg{animation:none}
 .collection-full .collection-mosaic{aspect-ratio:16/8;height:auto;min-height:300px}

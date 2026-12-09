@@ -1577,11 +1577,6 @@ const DAWN_BANDS = [
   [0x566671,0x878080],
   [0x777371,0xbc9b89]
 ];
-const ROAD_DAWN = {
-  far:[0x394f5a,0x627482], mid:[0x2b424f,0x455f66], ground:[0x142a36,0x263f4c],
-  asphalt:[0x304d5c,0x405e6b], edge:[0x56707a,0x71878a], ink:[0x172e3b,0x2d4855],
-  glow:[0xd9ae83,0xf3ce9e]
-};
 
 function dawnColor([dark,light],sunrise) {
   let rgb=0;
@@ -1601,55 +1596,78 @@ function paintDawn(width, height, headroom, sunrise) {
   }
 }
 
+// The near road stays centered; the distant bend gently opens as we climb.
+function skyRoadPoint(t,horizon=238,ascent=0) {
+  const depth=clamp(t),crest=570+15*ascent;
+  const x=crest*(1-depth)+CX*depth+(175-35*ascent)*Math.sin(Math.PI*depth)**1.45;
+  return {x,y:horizon+(570-horizon)*t,w:3+680*t**1.85};
+}
+
 function renderSkyRoad(sunrise,progress=FLIGHT_EXIT_END) {
   g.save();applyWorldView();
   const ascent=smooth(clamp((progress-FLIGHT_EXIT_END)/(CLIMB_START-FLIGHT_EXIT_END)));
-  const horizon=HY-36*ascent;
+  const horizon=250-22*ascent;
+  const color=(dark,light)=>dawnColor([dark,light],sunrise);
   paintDawn(WIDTH,HY+4,HEIGHT,sunrise);
-  C(CX+30,HY+72-sunrise*207,64,dawnColor([0xbb916c,0xe2ba8e],sunrise));
-  const road={};for(const key of Object.keys(ROAD_DAWN))road[key]=dawnColor(ROAD_DAWN[key],sunrise);
-  // Faceted peaks and a falling valley replace the level highway.
-  P([[0,356],[0,204],[92,231],[210,90],[290,175],[377,139],[467,274],[584,241],[711,324],[822,230],[925,109],[1020,188],[1101,140],[1280,269],[1280,HEIGHT],[0,HEIGHT]],road.far);
-  P([[210,90],[290,175],[377,139],[346,226],[249,187],[176,198]],dawnColor([0x60747a,0xc2b4a0],sunrise));
-  P([[925,109],[1020,188],[1101,140],[1057,225],[951,198],[884,218]],dawnColor([0x536b75,0xb0a894],sunrise));
-  P([[0,HEIGHT],[0,270],[135,202],[266,322],[397,281],[521,365],[681,339],[831,387],[985,290],[1107,322],[1280,240],[1280,HEIGHT]],road.mid);
-  P([[0,HEIGHT],[0,405],[262,373],[513,horizon+12],[699,horizon],[921,468],[1280,570],[1280,HEIGHT]],road.ground);
-  const bend=Math.sin(ascent*Math.PI*2)*172;
-  const depthMax=(HEIGHT-horizon)/244;
-  const point=d=>{
-    const t=clamp(d/depthMax);
-    return [CX+bend*(1-t)**1.6+Math.sin(Math.PI*t)*70*Math.sin(ascent*Math.PI),horizon+244*d];
-  };
-  const left=[],right=[],ledge=[];
-  for(let i=0;i<=48;i++){
-    const d=i/48*depthMax,[x,y]=point(d),w=8+510*d;
-    left.push([x-w,y]);right.push([x+w,y]);ledge.push([x+w+15+50*d,y+5+12*d]);
+  // Broad sky shapes, without bloom or clouds made of overlapping circles.
+  P([[0,76],[175,101],[266,100],[412,134],[119,126],[0,109]],color(0x46515e,0xa49096));
+  P([[834,132],[1016,109],[1151,110],[1280,91],[1280,147],[1051,157],[1110,143]],color(0x485562,0xae9599));
+  C(570,292-91*sunrise,53,color(0xad8672,0xf2be88));
+  // Distant peaks emerge above the cloud sea, kept below the uphill destination.
+  P([[676,355],[806,317],[899,272],[940,303],[1058,243],[1148,290],[1211,265],[1280,303],[1280,HEIGHT],[676,HEIGHT]],color(0x364c5d,0x797c91));
+  P([[1014,280],[1058,243],[1094,263],[1071,257],[1040,278]],color(0x66707c,0xe3aa87));
+  P([[865,299],[899,272],[916,284],[901,280]],color(0x566777,0xc49a89));
+  // Three opaque, interlocking flat cloud banks fill the valley behind the road.
+  P([[654,367],[777,341],[842,346],[904,326],[981,337],[1051,317],[1126,329],[1202,310],[1280,320],[1280,HEIGHT],[654,HEIGHT]],color(0x65717d,0xc6aaa8));
+  P([[688,420],[799,386],[895,400],[979,358],[1081,373],[1170,340],[1280,346],[1280,HEIGHT],[688,HEIGHT]],color(0x87918e,0xe0bda7));
+  P([[743,493],[857,459],[956,466],[1053,415],[1162,430],[1280,386],[1280,HEIGHT],[743,HEIGHT]],color(0x536b77,0xaa9aab));
+  // The road rests on a continuous mountain shoulder, never a floating bridge.
+  P([[0,166],[126,202],[263,188],[443,horizon-12],[570,horizon-5],
+    [714,horizon+34],[831,350],[974,492],[1187,HEIGHT],[0,HEIGHT]],color(0x213a47,0x324b58));
+  P([[0,166],[126,202],[263,188],[443,horizon-12],[570,horizon-5],
+    [523,horizon+9],[306,220],[141,232],[0,211]],color(0x485360,0x77817f));
+  // A thin sunrise-lit ridge leads the eye to the crest.
+  P([[284,205],[443,horizon-12],[570,horizon-5],[650,horizon+14],
+    [580,horizon+2],[442,horizon-6]],color(0x727267,0xe9b58b));
+  const left=[],right=[],outer=[];
+  for(let i=0;i<=96;i++){
+    const t=i/96*1.6,{x,y,w}=skyRoadPoint(t,horizon,ascent);
+    left.push([x-w,y]);right.push([x+w,y]);outer.push([x+w+4+14*t,y+3+18*t]);
   }
-  P([...left,...ledge.slice().reverse()],dawnColor([0x516267,0x9a9c8a],sunrise));
-  P([...left,...right.slice().reverse()],road.asphalt);
-  L(left,road.edge,3);L(right,dawnColor([0x899385,0xd9c39c],sunrise),3);
-  // A cliff above the inside bend; its shadow stays on that shoulder.
-  const rockShift=ascent*235;
-  P([[-270-rockShift,HEIGHT],[-110-rockShift,64],[44-rockShift,132],[131-rockShift,245],[211-rockShift,342],[322-rockShift,458],[359-rockShift,HEIGHT]],dawnColor([0x203740,0x3d5355],sunrise));
-  P([[-110-rockShift,64],[44-rockShift,132],[131-rockShift,245],[48-rockShift,219],[-34-rockShift,145]],dawnColor([0x4b6066,0x8a8a79],sunrise));
-  P([[131-rockShift,245],[211-rockShift,342],[322-rockShift,458],[219-rockShift,421],[151-rockShift,345]],dawnColor([0x304952,0x63716a],sunrise));
-  // Stone posts and a continuous rail mark the valley edge, with moving depth.
-  const rail=[];
-  for(let i=0;i<=40;i++){const d=.05+i/40*depthMax,[x,y]=point(d);rail.push([x+17+535*d,y-31*d]);}
-  L(rail,dawnColor([0x93a19a,0xd7c9a6],sunrise),2.5);
+  P([...left,...outer.slice().reverse()],color(0x4c6266,0x858e86));
+  P([...left,...right.slice().reverse()],color(0x294553,0x405e6b));
+  L(left,color(0x5b6d70,0x939b8d),2);
+  L(right,color(0x7a8986,0xc1b79c),2);
+  // Foreground cliff is clipped to the left shoulder so it cannot cover the road.
+  g.save();
+  path([[-600,-300],...left,[left.at(-1)[0],HEIGHT+300],[-600,HEIGHT+300]]);g.closePath();g.clip();
+  P([[-100,202],[37,235],[171,267],[306,355],[365,473],[486,HEIGHT],[-100,HEIGHT]],color(0x292e42,0x4c4b61));
+  P([[-100,202],[37,235],[171,267],[143,309],[43,282],[-100,263]],color(0x424253,0x656176));
+  P([[143,309],[171,267],[306,355],[365,473],[279,440],[223,353]],color(0x343849,0x56566c));
+  // Small shoulder facets travel outward and down, leaving the camera steady.
+  for(let i=0;i<10;i++){
+    const z=.9+((i*.77-W.dist*.013)%7.7+7.7)%7.7;
+    const t=.9/z,{x,y,w}=skyRoadPoint(t,horizon,ascent),size=4+25*t*t;
+    const px=x-w-12-55*t;
+    P([[px-size,y],[px-size*.6,y-size*.55],[px+size*.5,y-size*.36],[px+size,y+size*.15]],color(0x536065,0x747b80));
+  }
+  g.restore();
+  // Valley guardrail follows the fixed curve. Its posts move in perspective.
+  const railTop=[],railBottom=[];
+  for(let i=0;i<=96;i++){
+    const t=i/96*1.6,{x,y,w}=skyRoadPoint(t,horizon,ascent);
+    railTop.push([x+w+3+9*t,y-40*t]);railBottom.push([x+w+3+9*t,y-34*t]);
+  }
   const posts=[];
-  for(let i=0;i<15;i++){const d=.04+((i/15+W.dist*.006)%1)*depthMax;posts.push(d);}
-  for(const d of posts.sort((a,b)=>a-b)){
-    const [x,y]=point(d),px=x+17+535*d,w=2+4*d;
-    P([[px-w,y],[px-w,y-32*d],[px+w,y-34*d],[px+w,y]],dawnColor([0x667b79,0xb4b79e],sunrise));
-    L([[px-w,y-32*d],[px+w,y-34*d]],'#d9c7a6',Math.max(1,d));
+  for(let i=0;i<19;i++){
+    const z=.9+((i*.42-W.dist*.013)%7.98+7.98)%7.98;
+    posts.push(.9/z);
   }
-  // Cloud banks sit below the road; they rise into view as we gain altitude.
-  if(ascent>.24){
-    const a=clamp((ascent-.24)/.7);
-    paintCloud(910-ascent*80,500-ascent*115,500,76,a,false,'#899794');
-    paintCloud(-320+ascent*60,570-ascent*100,470,64,a,true,'#687f83');
+  for(const t of posts.sort((a,b)=>a-b)){
+    const {x,y,w}=skyRoadPoint(t,horizon,ascent),px=x+w+3+9*t,pw=.5+3*t;
+    P([[px-pw,y],[px-pw,y-40*t],[px+pw,y-40*t],[px+pw,y]],color(0x46515f,0x737b88));
   }
+  P([...railTop,...railBottom.reverse()],color(0x778682,0xbbb6a2));
   g.restore();
 }
 
