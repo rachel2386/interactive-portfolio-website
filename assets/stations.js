@@ -24,175 +24,38 @@
     }
   ];
 
-  const hotPotExterior = `<svg class="vignette-art" viewBox="0 0 1440 848" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="apt-window-glow">
-        <stop stop-color="#eda777" stop-opacity=".28"/>
-        <stop offset="1" stop-color="#eda777" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <path fill="#263951" d="M0 0h1440v848H0Z"/>
-    <path fill="#30455d" d="M0 360 509 198l931 68v582H0Z"/>
-    <path fill="#3e576d" d="M0 520 440 419l1000 85v344H0Z"/>
-    <circle cx="240" cy="182" r="31" fill="#c3d2ce"/>
-    <path fill="#34495e" d="M0 374 82 349v-35h89v17l51-12 51 24v52l74-38 81 10v299H0Z"/>
-    <path fill="#2d3c52" d="m0 470 134-50 116 11v-74h77v85l91-11v291H0Z"/>
-    <path fill="#728798" d="m0 468 133-54 120 13 3 8-120-10-136 49Zm260-116h79l-9 8h-70Z"/>
-    <path fill="#b69c86" d="M52 495h12v18H52Zm39-15h12v19H91Zm201-94h10v16h-10Z"/>
-
-    <path fill="#493e49" d="m350 263 227-151v556L350 719Z"/>
-    <path fill="#62515b" d="m577 112 719 46v565l-719-55Z"/>
-    <path fill="#3b3444" d="m1296 158 144 80v513l-144-28Z"/>
-    <path fill="#706471" d="m339 263 238-169 723 52 140 82v12l-147-74-717-43-226 151Z"/>
-    <path fill="#a4aab4" d="m339 262 237-173 725 52 139 81v7l-145-76-718-49-230 162Z"/>
-    <path fill="#74606b" d="m577 270 719 34v10l-719-34Zm0 157 719 38v8l-719-35Zm0 157 719 44v9l-719-44Z"/>
-    <path fill="#594b59" d="m350 410 227-140v10L350 418Zm0 129 227-112v11L350 547Zm0 123 227-78v9L350 670Z"/>
-    <path fill="#344052" d="m402 327 59-33v70l-59 31Zm105-63 48-24v74l-48 23Zm-105 218 59-30v65l-59 25Zm104-51 49-24v69l-49 19Z"/>
-    ${[0,1,2].flatMap(row => [0,1,2,3].map(column => {
-      if (row === 1 && column === 1) return '';
-      const x = 623 + column * 162;
-      const y = 164 + row * 155 + column * 9;
-      return `<path fill="#77616a" d="M${x} ${y}l106 6v100l-106-6Z"/>
-        <path fill="#354456" d="M${x + 7} ${y + 8}l92 5v82l-92-5Z"/>
-        <path fill="#425269" d="M${x + 62} ${y + 11}l37 2v48l-37 17Z"/>
-        <path stroke="#534958" stroke-width="5" d="M${x + 53} ${y + 10}v82m-46-31 92 5"/>
-        <path fill="#a3a6af" d="M${x - 4} ${y + 98}l113 6v5l-113-5Z"/>`;
-    })).join('')}
-    <ellipse cx="839" cy="389" rx="245" ry="209" fill="url(#apt-window-glow)"/>
-    <path fill="#a47f71" d="m785 325 106 6v100l-106-6Z"/>
-    <path fill="#efb785" d="m793 333 90 5v85l-90-5Z"/>
-    <path fill="#ffc991" d="m800 338 72 5-11 62-49 6Z"/>
-    <path fill="#b27964" d="m793 333 21 1-7 40-14 40Zm90 5-16-1 6 48 10 31Z"/>
-    <path fill="#836052" d="m807 404 62 3v8l-62-4Zm11-6 7-4 23 1 7 4-7 7-24-1Z"/>
-    <path stroke="#fff0ca" stroke-width="2" fill="none" d="M831 392c-7-6 7-7 2-14m8 14c5-4-3-7 1-11"/>
-    <path stroke="#986a5c" stroke-width="4" d="M837 335v86"/>
-    <path fill="#d6cbc7" d="m780 424 117 6v6l-117-5Z"/>
-    <path fill="#514750" d="m800 666 1-54 66 4v55Z"/>
-    <path fill="#344251" d="m809 663 1-45 48 3v46Z"/>
-    <path fill="#718392" d="m0 699 213-11 137 24 228-55 718 56 144 28v107H0Z"/>
-    <path fill="#a8b1ba" d="m0 701 213-15 137 24 229-56 713 55 148 30v14l-149-32-709-56-232 56-135-25-215 17Z"/>
-    <path fill="#46596d" d="m0 759 360-9 225-33 710 42 145 26v63H0Z"/>
-    <path fill="#657b8d" d="m0 748 360-9 225-30 710 42 145 25v9l-145-26-710-42-225 33-360 9Z"/>
-    <path fill="#344050" d="M306 707V485l9-4h55l-3 7h-46l-6 9v209Z"/>
-    <path fill="#d4ac8e" d="M348 488h22l-3 6h-18Z"/>
-    <path fill="#e2b38c" opacity=".14" d="m350 494 17 0 65 229-125 16-43-8Z"/>
-    <g fill="#d8e1e1">
-      ${Array.from({ length: 106 }, (_, index) => {
-        const x = (index * 307 + index * index * 17) % 1440;
-        const y = (index * 61 + index * index * 13) % 848;
-        const size = index % 10 === 0 ? 3 : 1 + index % 3 / 2;
-        return `<path opacity="${.3 + (index % 5) * .11}" d="M${x} ${y}h${size * 1.6}l-${size / 2} ${size}h-${size * 1.6}Z"/>`;
-      }).join('')}
-    </g>
-  </svg>`;
-
-  const hotPotArt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 848" class="vignette-art" aria-hidden="true" focusable="false">
-    <defs>
-      <clipPath id="station-hotpot-window"><path d="M124 166 447 183v253L124 450Z"/></clipPath>
-    </defs>
-    <path fill="#22232a" d="M0 0h1440v848H0Z"/>
-    <path fill="#413534" d="M0 77 488 122h853v439H488L0 646Z"/>
-    <path fill="#523d35" d="M488 122h853v439H488Z"/>
-    <path fill="#312b30" d="M1341 122 1440 89v540l-99-68Z"/>
-    <path fill="#362d31" d="m0 646 488-85h853l99 68v219H0Z"/>
-    <path fill="#2b282d" d="m0 0 1440 0v89l-99 33H488L0 77Z"/>
-    <path fill="#322c31" d="M0 631 488 550h853l99 66v13l-99-68H488L0 646Z"/>
-    <path d="m683 560-138 288m283-288-34 288m179-288 99 288m62-288 184 288M0 736l488-142h898" fill="none" stroke="#503c38" stroke-width="2" opacity=".55"/>
-
-    <g clip-path="url(#station-hotpot-window)">
-      <path fill="#3a5a72" d="M100 155h370v307H100Z"/>
-      <path fill="#4e7186" d="M100 264 470 199v263H100Z"/>
-      <path fill="#688a9a" d="M100 362 470 313v149H100Z"/>
-      <circle cx="213" cy="233" r="26" fill="#bdc9c6"/>
-      <path fill="#567487" d="m99 353 64-37 44 21 55-64 35 19 66-48 106 75v144H99Z"/>
-      <path fill="#293f53" d="m101 383 30-14v-26h44v32l42-19 27 12v-31h38v44l36-15v-36h42v24l33-9v-40h39v54l35-22v125H101Z"/>
-      <path fill="#536c7a" d="m112 401 100-12 115 6 134-25v92H112Z"/>
-      <path fill="#8fabb2" d="m112 417 79-15 100 9 168-16v67H112Z"/>
-      <path fill="#d8d9cb" d="m137 388 58-13 51 1 44 12-36 4-65-7-52 10Zm195-17 52-11 60 4-47 5-55 9Z"/>
-      <path d="M154 355v9m10-9v9m91-19v9m13-9v9m62-14v9m80-31v9m12-9v9" stroke="#d2ae7b" stroke-width="5"/>
-      <path d="M149 201h2m25 50h4m58-61h3m6 55h3m62-42h4m58 10h2m45 43h4m-28 18h2m-102-28h4m-83 30h2m-100-3h5m37 36h3m54-12h4m44 27h3m49-50h3m31 41h4m43 44h3m-147 16h5m-104-22h3m-30 33h4m88 24h3m84-22h4m66 28h3" fill="none" stroke="#dce0d5" stroke-width="3"/>
-      <path fill="#bdcbd0" opacity=".16" d="m116 170 71 3 119 285h-47Zm153 12 33 3 116 272h-27Z"/>
-    </g>
-    <path fill="#705b53" d="m109 151 353 21v276l-353 18Zm15 15v284l323-14V183Z" fill-rule="evenodd"/>
-    <path fill="#534c49" d="m275 172 10 1v278l-10 1ZM119 309l333 4v9l-333-3Z"/>
-    <path fill="#a18a76" d="m104 456 357-17 16 8-357 21-16-3Z"/>
-    <path fill="#52616a" opacity=".23" d="m123 467 338-19 131 122-99 11L0 635v-41Z"/>
-
-    <path fill="#483531" d="M1066 140h237v419h-237Z"/>
-    <path fill="#5d4135" d="M1080 157h209v399h-209Z"/>
-    <path fill="#684838" d="M1093 171h183v146h-183Zm0 162h183v211h-183Z"/>
-    <path fill="#4d3933" d="M1104 182h161v124h-161Zm0 162h161v188h-161Z"/>
-    <path fill="#a07851" d="M1108 357h6v26h-6Z"/>
-    <path fill="#d99959" opacity=".13" d="m711 197 108-2 262 373 121 200H356l99-207Z"/>
-    <path fill="#d3985b" opacity=".17" d="m711 197 108-2 183 366 126 171H414l116-171Z"/>
-    <path fill="#a37350" opacity=".26" d="m530 561 472 0 126 171-133 42H480l-66-42Z"/>
-    <path d="M765 0v156" stroke="#30262a" stroke-width="5"/>
-    <path fill="#7e4e38" d="m744 151 40-1 29 21 20 27-132 2 19-28Z"/>
-    <path fill="#b8794a" d="m744 151 40-1 29 21 20 27-68-9-64 11 19-28Z"/>
-    <path fill="#f8c68a" d="m701 199 64-10 68 9-24 12h-82Z"/>
-    <path fill="#ffe2ac" d="M739 199h57l-11 5h-40Z"/>
-
-    <path fill="#30252a" d="m1136 598 133-28 135 52-48 27-188-22Z"/>
-    <path fill="#584143" d="m1192 566 110-5 24 33-23 25h-108l-17-25Z"/>
-    <path fill="#4c3837" d="M1238 529h16v59h-16Z"/>
-    <path fill="#303f3a" d="m1247 245-56 114 19-2-52 75 25-2-73 105 86 28 97-9 78-26-63-101 27 5-49-77 17 6Z"/>
-    <path fill="#465547" d="m1247 245-56 114 43-7-76 80 52-4-100 107 86 28 44-26-22-75 37-43-19-10 24-51Z"/>
-    <path fill="#394a41" d="m1236 409 19 10-37 43 22 75 30 20 101-29-63-101 27 5-49-77-26 3Z"/>
-    <path d="m1203 349 42 22 53-9m-126 70 63 26 91-35m-190 97 65 21 66 1 83-28" fill="none" stroke="#a58457" stroke-width="2"/>
-    <path fill="#dfb575" d="m1247 224 5 13 15 2-12 9 3 14-11-8-12 8 4-14-12-9 15-2Z"/>
-    <g fill="#b87262">
-      <circle cx="1216" cy="356" r="7"/><circle cx="1258" cy="370" r="7"/><circle cx="1203" cy="449" r="8"/><circle cx="1293" cy="442" r="7"/><circle cx="1313" cy="523" r="8"/><circle cx="1245" cy="543" r="6"/><circle cx="1156" cy="527" r="6"/>
-    </g>
-    <g fill="#e7b670">
-      <circle cx="1242" cy="369" r="4"/><circle cx="1285" cy="367" r="4"/><circle cx="1186" cy="439" r="4"/><circle cx="1221" cy="455" r="4"/><circle cx="1271" cy="449" r="4"/><circle cx="1310" cy="434" r="4"/><circle cx="1174" cy="532" r="4"/><circle cx="1209" cy="541" r="5"/><circle cx="1276" cy="539" r="4"/><circle cx="1338" cy="520" r="4"/>
-    </g>
-
-    <path fill="#32282c" d="m388 683 174-38 399-15 102 57-101 55-389 29-149-24Z"/>
-    <path fill="#60443b" d="m618 552 22-115 104-12 38 117-16 3-34-97-77 8-19 99Z"/>
-    <path fill="#755746" d="m639 468 108-8 5 15-116 10Z"/>
-    <path fill="#5e4340" d="m607 619-17 112h16l27-104Zm232 18 15 113h18l-6-118Zm78-82 17 99h15l-3-101Z"/>
-    <path fill="#69463b" d="m448 571 91 73 406-3 100-71-110-44-362 1Z"/>
-    <path fill="#ad7857" d="m448 564 125-45 362-1 110 44-100 61-406 3Z"/>
-    <path fill="#c18a63" d="m448 564 125-45 362-1 48 19-28 52-360 24-56 13Z"/>
-    <path fill="#593b35" d="m539 626 406-3 100-61v16l-100 64-406 2-91-66v-14Z"/>
-    <path fill="#875c49" d="m936 587 76-16-48 25-85 7Z"/>
-    <path fill="#704c40" d="m530 584 76-1 36 17-79 8Z"/>
-    <path fill="#735449" d="m647 607 3-3 101-11 2 4Zm16 5 3-3 91-5 2 4Z"/>
-  </svg>`;
-
   function hotpotMarkup() {
-    return `<button type="button" class="hotpot-look-up" data-hotpot-approach><span aria-hidden="true">↑ </span>Look up</button><div class="vignette-window hotpot-exterior" data-hotpot-exterior hidden><div class="vignette-field hotpot-field">${hotPotExterior}<div class="vignette-objects apartment-entry">
-      <button type="button" class="hotpot-entrance" data-hotpot-entrance aria-label="Look inside the lit apartment window"><span>Look inside</span></button>
+    return `<button type="button" class="hotpot-look-up" data-hotpot-approach><span aria-hidden="true">↑ </span>Look up</button><div class="vignette-window hotpot-exterior" data-hotpot-exterior hidden><div class="vignette-field hotpot-field"><img class="vignette-art hotpot-plate" data-hotpot-image="window" alt="A snowy Manhattan apartment building, with one warm window." draggable="false"><div class="vignette-objects apartment-entry">
+      <button type="button" class="hotpot-entrance" data-hotpot-entrance aria-label="Look inside the lit apartment window"><span>↑ Look inside</span></button>
     </div></div></div>
-    <div class="vignette-window hotpot-dining" data-hotpot-dining hidden><div class="vignette-field hotpot-kitchen-field">${hotPotArt}<div class="kitchen-directions-layer" data-kitchen-directions></div><div class="vignette-objects">
+    <div class="vignette-window hotpot-dining" data-hotpot-dining hidden><div class="vignette-field hotpot-kitchen-field"><img class="vignette-art hotpot-plate" data-hotpot-image="room" alt="A quiet apartment, one chair, and a table beneath a warm pendant light." draggable="false"><div class="kitchen-directions-layer" data-kitchen-directions></div><div class="vignette-objects">
       ${ingredients.map(ingredient => `<button type="button" class="vignette-ingredient" data-ingredient="${ingredient.id}" aria-label="Add ${ingredient.name.toLowerCase()} to the hot pot">
-        <svg class="ingredient-plate" viewBox="0 0 68 26" aria-hidden="true"><path fill="#94664e" d="m5 12 55-1 7 6-11 6H15L1 18Z"/><path fill="#eed0a5" d="m4 12 9-6 42-1 9 6-8 7-43 1Z"/><path fill="#cd9e76" d="m12 12 8-4h31l6 4-8 3H21Z"/></svg>
-        <svg class="ingredient-food" viewBox="0 0 58 48" aria-hidden="true">${ingredient.art}</svg><span class="ingredient-label">+ ${ingredient.name}</span>
+        <svg class="ingredient-plate" viewBox="0 0 68 26" aria-hidden="true"><path fill="#94664e" d="m1 13 8-7 16-4h20l16 5 6 7-7 8-18 4H23L8 21Z"/><path fill="#e9bb86" d="m1 11 8-6 15-4h20l16 4 7 6-6 7-16 5H24L8 18Z"/><path fill="#f2d1a0" d="m7 11 7-5 13-3h16l13 4 6 4-6 5-13 4H26l-13-4Z"/><path fill="#d6a170" d="m10 11 7-4 11-2h14l12 3 5 3-5 4-12 3H27l-11-3Z"/></svg>
+        <svg class="ingredient-food" viewBox="0 0 58 48" aria-hidden="true">${ingredient.art}</svg><span class="ingredient-label">${ingredient.name}</span>
       </button>`).join('')}
       <div class="vignette-pot" data-vignette-pot tabindex="-1" role="img" aria-label="Hot pot — add all three ingredients">
-        <svg viewBox="0 0 160 124" aria-hidden="true">
-          <g class="pot-steam" fill="none" stroke="#ffdfb0" stroke-width="3.2" stroke-linecap="round">
-            <path d="M55 57c9-10-11-15-5-26 3-5 7-5 7-11"/>
-            <path d="M79 53c-7-13 13-18 5-33-3-5-5-7-4-12"/>
-            <path d="M105 57c-8-9 9-14 7-23-1-4-6-7-5-13"/>
+        <svg viewBox="0 0 360 320" aria-hidden="true">
+          <path fill="#33252a" opacity=".8" d="m14 290 75-38h176l79 42-90 21H88Z"/>
+          <g class="pot-steam" fill="none" stroke="#edbc79" stroke-width="7" stroke-linejoin="miter">
+            <path d="m137 145-8-21 15-35-16-31 10-19"/>
+            <path d="m183 140-7-26 24-48-19-43 10-23"/>
+            <path d="m235 147-9-23 22-34-10-32"/>
           </g>
-          <path fill="#9d664c" d="m15 108 31-9 72 1 28 11-39 9-65-1Z"/>
-          <path fill="#503d39" d="m30 98 101 1-8 14-20 5H54l-19-7Z"/>
-          <path fill="#353137" d="m32 78-17-2-5 4 7 10 21 2v-6l-17-3Zm96 1 17-3 5 4-7 10-21 2v-6l17-3Z"/>
-          <path d="M28 74h104l-12 27-15 7H54l-16-8Z" fill="#312f32"/>
-          <path d="M28 74h52v34H54l-16-8Z" fill="#695049"/>
-          <ellipse cx="80" cy="74" rx="52" ry="14" fill="#dcc090"/>
-          <ellipse cx="80" cy="74" rx="44" ry="10" fill="#ac6650"/>
-          <path d="m45 75 15-3 15 3 12-4 21 3m-15 5 16-2 10 1" fill="none" stroke="#e0a36b" stroke-width="1.4"/>
-          <path class="pot-food" data-pot-food="mushroom" d="M56 69c4-5 13-5 16 0l-5 4-2 4-3-1 1-3Z" fill="#e8a778"/>
-          <path class="pot-food" data-pot-food="greens" d="M85 79c-7-7-3-11 1-10l5 7c0-6 5-9 10-8l-2 5-7 6Z" fill="#b7c495"/>
-          <path class="pot-food" data-pot-food="tofu" d="m101 73 10-3 7 4-9 4Z" fill="#fae0ab"/>
-          <g class="pot-bubbles" fill="none" stroke="#ffe0a2" stroke-width="1.5">
-            <circle cx="50" cy="73" r="2"/><circle cx="78" cy="71" r="2.5"/><circle cx="99" cy="78" r="1.5"/><circle cx="120" cy="74" r="1.5"/>
+          <path d="M64 199H9v49h67m210-49h64v49h-76" fill="none" stroke="#101b25" stroke-width="15"/>
+          <path d="m50 191 30 108h201l31-108Z" fill="#141b25"/>
+          <path d="m50 191 30 108h99V196Z" fill="#1c222b"/>
+          <path d="m50 185 18-17 41-14 73-6 73 6 40 13 18 17-3 16-19 16-44 13-65 4-65-4-46-13-19-15Z" fill="#f6cc84"/>
+          <path d="m69 185 17-13 37-10 59-4 61 5 36 10 15 12-3 11-19 13-38 10-52 4-54-5-38-10-19-13Z" fill="#a7563e"/>
+          <path d="m75 186 26-14 40-8 41-2 48 4 38 10 21 13-13 12-42 12-52 5-53-5-36-11Z" fill="#b65e40"/>
+          <path class="pot-food" data-pot-food="mushroom" d="m111 183 7-9 16-4 17 6 5 7-17 6-4 11-9-2 2-10Z" fill="#e8b083"/>
+          <path class="pot-food" data-pot-food="greens" d="m175 203-15-17 5-10 10 6 7 11 1-15 13-9 5 10-12 21Z" fill="#9caf73"/>
+          <path class="pot-food" data-pot-food="tofu" d="m220 186 20-9 21 10-20 12Z" fill="#fae0ab"/>
+          <g class="pot-bubbles" fill="none" stroke="#f5c27b" stroke-width="2">
+            <path d="m101 195 5-3 4 3-4 3Zm104 11 5-4 6 4-6 4Zm55-14 6-3 5 3-5 3Z"/>
           </g>
         </svg>
       </div>
-      <p class="table-instruction" aria-live="polite">Add all three ingredients · 0 / 3</p>
+      <p class="table-instruction"><span>Add all three. Enjoy.</span><small data-hotpot-progress role="status">0 / 3 ingredients added</small></p>
     </div></div></div>`;
   }
 
@@ -202,42 +65,63 @@
     const dining = root.querySelector('[data-hotpot-dining]');
     const pot = root.querySelector('[data-vignette-pot]');
     const approach = root.querySelector('[data-hotpot-approach]');
-    const instruction = root.querySelector('.table-instruction');
+    const instruction = root.querySelector('[data-hotpot-progress]');
     const choices = [...root.querySelectorAll('[data-ingredient]')];
     const animations = new Set();
 
     let cooked = 0;
+    let disposed = false;
+    let stage = 'street';
+    const dashboard = document.querySelector('#route-bar');
+    const fit = () => {
+      if (disposed) return;
+      root.style.setProperty('--hotpot-dashboard-height', `${dashboard?.offsetHeight || 0}px`);
+    };
+    const resize = new ResizeObserver(fit);
+    resize.observe(root);
+    if (dashboard) resize.observe(dashboard);
+    fit();
+    root.querySelectorAll('[data-hotpot-image]').forEach(image => {
+      const source = window.portfolioHotpot?.images?.[image.dataset.hotpotImage]?.src;
+      if (source) image.src = source;
+    });
 
     function animate(object, keyframes, timing, done) {
       if (root.dataset.motion === 'false' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !object.animate) {
-        done();
+        if (!disposed) done();
         return;
       }
       const animation = object.animate(keyframes, timing);
       animations.add(animation);
       animation.finished.then(() => {
         animations.delete(animation);
-        done();
+        if (!disposed) done();
       }, () => animations.delete(animation));
     }
 
     approach.addEventListener('click', event => {
+      if (stage !== 'street' || disposed) return;
+      stage = 'window';
+      window.portfolioHotpot?.focusWindow?.();
       approach.disabled=true;
       animate(approach,[{opacity:1},{opacity:0}],{duration:180,easing:'ease-out'},()=>{
         approach.hidden=true;exterior.hidden=false;
-        animate(exterior,[{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'},()=>{});
+        animate(exterior,[{opacity:0,scale:'1.035'},{opacity:1,scale:'1'}],{duration:380,easing:'ease-out'},()=>{});
         if(event.detail===0)entrance.focus({preventScroll:true});
       });
     });
 
     entrance.addEventListener('click', event => {
+      if (stage !== 'window' || entrance.disabled || exterior.hidden || disposed) return;
+      stage = 'entering';
       const focus = event.detail === 0;
       entrance.disabled = true;
-      animate(exterior, [{opacity:1},{opacity:0}], {duration:220,easing:'ease-in-out'}, () => {
+      animate(exterior, [{opacity:1,scale:'1'},{opacity:0,scale:'1.035'}], {duration:320,easing:'ease-in-out'}, () => {
         exterior.hidden = true;
         dining.hidden = false;
-        animate(dining,[{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'},()=>{});
         root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true}));
+        stage = 'room';
+        animate(dining,[{opacity:0,scale:'.985'},{opacity:1,scale:'1'}],{duration:420,easing:'ease-out'},()=>{});
         if (focus) choices[0].focus({ preventScroll: true });
       });
     });
@@ -247,6 +131,7 @@
       const food = choice.querySelector('.ingredient-food');
       const inBroth = root.querySelector(`[data-pot-food="${ingredient.id}"]`);
       choice.addEventListener('click', event => {
+        if (stage !== 'room' || disposed || choice.disabled) return;
         const focus = event.detail === 0;
         if (focus) pot.focus({ preventScroll: true });
         choice.disabled = true;
@@ -254,7 +139,7 @@
         const start = food.getBoundingClientRect();
         const end = pot.getBoundingClientRect();
         const dx = end.left + end.width * .5 - start.left - start.width * .5;
-        const dy = end.top + end.height * .61 - start.top - start.height * .5;
+        const dy = end.top + end.height * .59 - start.top - start.height * .5;
         animate(food, [
           { transform: 'translate(0, 0) scale(1)' },
           { transform: `translate(${dx * .53}px, ${dy * .53 - 42}px) scale(.88)`, offset: .54 },
@@ -265,7 +150,7 @@
           inBroth.classList.add('in-broth');
           pot.dataset.sim = ++cooked;
           choice.querySelector('.ingredient-label').textContent='✓ Added';
-          instruction.textContent=cooked===3?'All three are in. Enjoy.':`Add all three ingredients · ${cooked} / 3`;
+          instruction.textContent=cooked===3?'Dinner is ready.':`${cooked} / 3 ingredients added`;
           if(cooked===3)popup.project(pot, 'hotpot', { side: 'left', focus, line: 'It’s quiet. The broth is warm. Dinner is ready.' });
         });
       });
@@ -273,7 +158,13 @@
 
     return {
       pause() { animations.forEach(animation => animation.finish()); },
-      destroy() { animations.forEach(animation => animation.cancel()); }
+      destroy() {
+        disposed = true;
+        resize.disconnect();
+        animations.forEach(animation => animation.cancel());
+        animations.clear();
+        window.portfolioHotpot?.resetView?.();
+      }
     };
   }
 
@@ -884,7 +775,10 @@
     let preferredSide;
     let projectId;
     let afterClose;
-    let disposed=false, revealing=false;
+    let disposed = false;
+    let pending = false;
+    let requestId = 0;
+    const discoveries = new Map();
 
     function position() {
       if (!anchor || element.hidden) return;
@@ -934,7 +828,10 @@
     }
 
     function close(restoreFocus = false) {
-      if (element.hidden) return;
+      const wasOpen = pending || !element.hidden;
+      // A close also cancels a card that is waiting for its keepsake or image.
+      requestId++;
+      pending = false;
       const formerAnchor = anchor;
       const onClose=afterClose;afterClose=null;
       anchor?.setAttribute('aria-expanded', 'false');
@@ -942,7 +839,7 @@
       anchor = null;
       projectId = null;
       if (restoreFocus) formerAnchor?.focus({ preventScroll: true });
-      options.onPopupChange?.(false);
+      if (wasOpen) options.onPopupChange?.(false);
       onClose?.();
     }
 
@@ -961,6 +858,8 @@
     }
 
     function say(target, line, config) {
+      requestId++;
+      pending = false;
       element.setAttribute('aria-label', 'Scene dialogue');
       element.classList.add('station-dialogue-popup');
       closeButton.setAttribute('aria-label', 'Close dialogue');
@@ -970,15 +869,24 @@
     }
 
     async function project(target, id, config) {
-      if(revealing||disposed)return;
-      if(!discovered.has(id)){
-        revealing=true;
-        element.hidden=true;
-        options.onPopupChange?.(true);
-        try{await options.onDiscover?.(id);}finally{revealing=false;}
-        if(disposed||!target.isConnected)return;
-        discovered.add(id);
+      if (disposed) return;
+      const request = ++requestId;
+      const isCurrent = () => !disposed && request === requestId && target.isConnected;
+      pending = true;
+      anchor?.setAttribute('aria-expanded', 'false');
+      element.hidden = true;
+      options.onPopupChange?.(true);
+      if (!discovered.has(id)) {
+        let discovery = discoveries.get(id);
+        if (!discovery) {
+          discovery = Promise.resolve().then(() => options.onDiscover?.(id)).then(() => discovered.add(id));
+          discoveries.set(id, discovery);
+        }
+        try { await discovery; }
+        catch { if (isCurrent()) close(); return; }
+        finally { if (discoveries.get(id) === discovery) discoveries.delete(id); }
       }
+      if (!isCurrent()) return;
       const info = config.preview ?? previews[id];
       const meta = window.portfolioPreviewData?.[id];
       element.setAttribute('aria-label', info.title);
@@ -990,11 +898,16 @@
         ${config.line ? `<p class="station-preview-reaction" role="status">${config.line}</p>` : ''}
           <p>${meta?.text||info.text}</p>
         <button type="button" data-station-details="${id}">Read project <span aria-hidden="true">→</span></button>`;
+      // Natural image dimensions must be known before choosing a side. Otherwise
+      // a short card flashes above its object, then jumps sideways as art loads.
+      await Promise.all([...content.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
+      if (!isCurrent()) return;
+      pending = false;
       open(target, config, id);
     }
 
     function escape(event) {
-      if (event.key !== 'Escape' || element.hidden || document.querySelector('dialog[open]')) return;
+      if (event.key !== 'Escape' || (element.hidden && !pending) || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       event.stopPropagation();
       close(true);
@@ -1025,6 +938,8 @@
       isAnchoredTo: target => target === anchor,
       destroy() {
         disposed=true;
+        requestId++;
+        pending = false;
         observer.disconnect();
         document.removeEventListener('keydown', escape);
         document.removeEventListener('click', dismissOutside, true);

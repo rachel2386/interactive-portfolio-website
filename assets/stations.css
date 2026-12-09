@@ -596,7 +596,9 @@
 }
 .project-tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px;padding:0;list-style:none;}
 .project-tags li{padding:4px 7px;border:1px solid #b4ac8e;border-radius:3px;background:#e5e8d4;color:#3d4e3a;font:600 10px/1.2 system-ui,sans-serif;}
-.station-popover{max-height:calc(100% - 24px);overflow:auto;}
+/* Scroll the content, leaving the directional arrow outside the scroll box. */
+.station-popover{display:flex;flex-direction:column;max-height:calc(100% - 24px);overflow:visible;}
+.station-popover-content{min-height:0;}
 
 .station-popover-content p {
   color: #473b36;

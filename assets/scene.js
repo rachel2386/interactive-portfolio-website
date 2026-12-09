@@ -46,8 +46,8 @@ const SC = {
     asphalt:'#414445', edge:'#a59b7d', ink:'#182a29', glow:'#dfc898'
   },
   hotpot: {
-    sky:['#222638','#30384d','#596474'], far:'#3e485e', mid:'#333d50', ground:'#434856',
-    asphalt:'#313443', edge:'#a5a7ae', ink:'#252838', glow:'#ffbc83'
+    sky:['#102334','#294a65','#477395'], far:'#314e65', mid:'#263d52', ground:'#1b3548',
+    asphalt:'#1b3548', edge:'#8bb5d6', ink:'#071321', glow:'#a4cde5'
   },
   nothing: {
     sky:['#f4e7d0','#e9dfc9','#fff5df'], far:'#a6b9ae', mid:'#8da496', ground:'#aaa993',
@@ -240,132 +240,76 @@ function quietApartment(x,y,w,h,rise,side,warm=false){
   R(0,h-12,w,12,shade);g.restore();
 }
 
+function hotpotCamera(phase='parked',progress=1,direction=-1){
+  const art=window.portfolioHotpot;
+  return art.camera(art.viewport(cv,worldView),{phase,progress,direction});
+}
 function hotpotStreet(headroom=0,turn=0,heading=-1,arriving=false){
-  // A single street camera: forward motion changes depth, never the road's shape.
-  // The car remains centred; the apartment and shelter stand on opposite pavements.
-  const camera=arriving?-5*turn:5.6*turn;
-  const bend=arriving?0:heading*150*Math.sin(Math.PI*turn);
-  const project=(x,z,h=0)=>{
-    const depth=Math.max(.35,z-camera),perspective=380/depth;
-    const yaw=bend*(1-clamp(1.3/depth))**2;
-    return [CX+x*perspective+yaw,HY+500/depth-h*perspective];
-  };
-  R(0,-headroom,WIDTH,HEIGHT+headroom,'#222b3b');
-  P([[0,218],[233,191],[483,230],[800,201],[1056,216],[1280,182],[1280,HY],[0,HY]],'#2b3a4b');
-  C(765,119,22,'#bfcdcc');
-  // Dense, staggered towers give the street an urban skyline beyond its shopfronts.
-  for(const [x,z,w,h,tone] of [
-    [-18,62,6,19,0],[-11,57,4.5,15,1],[-7,68,3.8,22,0],
-    [3,64,4,17,1],[8,58,5,23,0],[14,70,6,18,1],
-    [-12,39,4,13,1],[5,43,4.5,15,0]
-  ]){
-    const face=(xx,yy,ww,hh,color)=>P([project(xx,z,yy),project(xx+ww,z,yy),project(xx+ww,z,yy-hh),project(xx,z,yy-hh)],color);
-    face(x,h,w,h,tone?'#324250':'#293746');
-    face(x+w*.72,h,w*.28,h,'#3d4d59');
-    face(x+w*.18,h+.55,w*.35,.55,'#293746');
-    for(let row=0;row<Math.floor(h/.95)-1;row++)for(let col=0;col<4;col++){
-      if(H(x*13+row*8+col*3)<.46)continue;
-      face(x+.35+col*(w-.7)/4,h-.6-row*.95,.24,.37,row%4===0?'#b9a28c':'#76868a');
+  const phase=arriving?'arrival':turn>0?'departure':'parked';
+  const frame=hotpotCamera(phase,arriving?1-turn:turn,heading);
+  window.portfolioHotpot.draw(g,frame,{time:W.t,motion:!paused,phase});
+  return frame;
+}
+function hotpotDeparture(progress,direction,headroom,light,palette){
+  const heading=direction||-1,turn=smooth(clamp((progress-.08)/.48));
+  hotpotConnectingStreet(progress,heading,turn,headroom);
+  // Turn past the corner building into a separate street. The tunnel belongs
+  // to that street, never to the parked illustration or the taxi ahead.
+  if(turn<1){
+    const rect=window.portfolioHotpot.viewport(cv,worldView);
+    g.save();g.translate(-heading*rect.w*turn,0);
+    hotpotStreet(headroom,.12*smooth(clamp(progress/.56)),heading);
+    g.restore();
+    if(turn>0){
+      const edge=heading>0?rect.x+rect.w*(1-turn):rect.x+rect.w*turn;
+      const width=70*Math.sin(Math.PI*turn);
+      P([[edge-width,rect.y-30],[edge+width,rect.y-30],[edge+width*.75,rect.y+rect.h+8],[edge-width*.75,rect.y+rect.h+8]],'#071321');
     }
   }
-  R(0,HY,WIDTH,HEIGHT-HY,'#758b96');
-  const left=[],right=[],outerLeft=[],outerRight=[];
-  for(let i=0;i<=70;i++){
-    const d=200/(1+i*199/70),z=camera+d;
-    left.push(project(-2.05,z));right.push(project(2.05,z));
-    outerLeft.push(project(-2.42,z,.04));outerRight.push(project(2.42,z,.04));
+  if(progress>.68){
+    const approach=clamp((progress-.68)/.32);
+    tunnelEntrance(CX,.25+529.75*approach**3,SC.hotpot,light,headroom,palette,{hy:HY,left:3,right:3});
   }
-  P([...outerLeft,...outerRight.slice().reverse()],'#c0c9c8');
-  P([...left,...right.slice().reverse()],'#303d4d');
-  // Buildings are grounded at their actual depth and pass to the side of the car.
-  const buildings=[
-    {x:-5.8,z:35,w:3.2,h:10.6,d:2.8}, {x:2.65,z:32,w:3.5,h:9.1,d:3},
-    {x:-5.5,z:23,w:2.9,h:7.4,d:2.6}, {x:2.65,z:23,w:2.7,h:9.8,d:2.5},
-    {x:-5.3,z:14,w:2.7,h:7.7,d:2.3}, {x:2.65,z:16,w:2.9,h:6.1,d:2.8},
-    {x:-9.8,z:9.5,w:4.1,h:8.7,d:3}, {x:5.7,z:11,w:4.2,h:10.3,d:3.2},
-    {x:-5.1,z:9,w:2.7,h:6.8,d:2.1}, {x:2.7,z:10,w:2.5,h:7.5,d:2.6},
-    {x:-5.0,z:5.7,w:2.4,h:5.0,d:2.4}, {x:2.8,z:3.7,w:2.4,h:3.5,d:2.1,warm:true}
-  ];
-  for(const block of buildings.sort((a,b)=>b.z-a.z)){
-    const {x,z,w,h,d,warm}=block;
-    if(z-camera<.7)continue;
-    const nearL=project(x,z),nearR=project(x+w,z),topL=project(x,z,h),topR=project(x+w,z,h);
-    const inward=x>0?x:x+w,farBase=project(inward,z+d),farTop=project(inward,z+d,h);
-    const innerBase=x>0?nearL:nearR,innerTop=x>0?topL:topR;
-    P([innerBase,farBase,farTop,innerTop],warm?'#393a49':'#283b49');
-    P([nearL,nearR,topR,topL],warm?'#554650':'#354654');
-    P([topL,topR,project(x+w,z,h+.08),project(x,z,h+.08)],'#a7b8bc');
-    P([innerTop,farTop,project(inward,z+d,h+.08),project(inward,z,h+.08)],'#849da8');
-    P([project(x+w*.59,z,h),topR,nearR,project(x+w*.27,z)],warm?'#69545d':'#425765');
-    // Small occupied windows suggest city life; the nearest kitchen stays brightest.
-    for(let row=0;row<(warm?3:Math.floor((h-1.2)/.91));row++)for(let col=0;col<3;col++){
-      const wx=x+.28+col*.69,wy=h-.48-row*.91,ww=.34,hh=.47;
-      if(warm&&row===1&&col===1)continue;
-      const lit=!warm&&H(z*13+row*7+col)>.32;
-      P([project(wx,z,wy),project(wx+ww,z,wy),project(wx+ww,z,wy-hh),project(wx,z,wy-hh)],lit?'#ae9981':'#253340');
-    }
-    if(!warm&&z<=16){
-      const quad=(xx,yy,width,height,color)=>P([project(xx,z,yy),project(xx+width,z,yy),project(xx+width,z,yy-height),project(xx,z,yy-height)],color);
-      quad(x+.18,.92,w-.36,.72,'#b48f73');
-      quad(x+.25,.84,w-.5,.25,'#d5b089');
-      for(let col=1;col<4;col++)quad(x+.18+col*(w-.36)/4,.92,.035,.72,'#36404a');
-      P([project(x+.08,z,1.06),project(x+w-.08,z,1.06),project(x+w,z-.22,.94),project(x,z-.22,.94)],z<10?'#7b5d62':'#586d70');
-      quad(x+w*.3,1.35,w*.4,.18,'#afbaa7');
-      // Projecting shop signs and small display shelves, not another large overlay.
-      const sx=x>0?x+.08:x+w-.42;
-      quad(sx,2.8,.32,1.28,z<10?'#b67c70':'#849e9b');
-      for(let mark=0;mark<4;mark++)quad(sx+.07,2.64-mark*.26,.18,.08,'#f1d5a5');
-      for(let item=0;item<5;item++)quad(x+.3+item*(w-.6)/5,.43,.14,.18,'#80634f');
-      P([project(x+.18,z-.03),project(x+w-.18,z-.03),project(x+w-.3,z-.65),project(x+.3,z-.65)],'#a09a91');
-    }
-    if(warm){
-      const wx=x+.92,wy=2.02,ww=.58,hh=.65;
-      const quad=(xx,yy,width,height,color)=>P([project(xx,z,yy),project(xx+width,z,yy),project(xx+width,z,yy-height),project(xx,z,yy-height)],color);
-      quad(wx-.04,wy+.04,ww+.08,hh+.08,'#302d38');quad(wx,wy,ww,hh,'#efb07c');
-      quad(wx+.10,wy-.02,ww-.12,hh-.06,'#ffdaad');quad(wx+.29,wy,.025,hh,'#8b635c');
-      quad(wx+.05,wy-.48,.19,.07,'#825747');
-      L([project(wx+.14,z,wy-.44),project(wx+.10,z,wy-.37),project(wx+.15,z,wy-.30)],'#ffe4b5',1.5);
-      P([project(2.42,z-.3),project(2.8,z),project(3.3,z),project(2.42,z-1.15)],'#b09683');
-    }
-    P([nearL,nearR,project(x+w,z,.09),project(x,z,.09)],'#283a45');
-  }
-  // A few neighbours on the pavement, kept small and clear of the driving lane.
-  for(const [x,z,coat] of [[-2.72,6.5,'#a48679'],[2.57,8.4,'#667b7e'],[2.8,12,'#a18e75'],[-2.7,11,'#777f87'],[-2.9,11.5,'#b0a28d'],[2.7,18,'#a77e71'],[-2.7,21,'#9ca9a0']]){
-    if(z-camera<.75)continue;
-    const scale=380/(z-camera),[hx,hy]=project(x,z,.78);
-    C(hx,hy,.075*scale,'#baa58d');
-    P([project(x-.085,z,.67),project(x+.085,z,.67),project(x+.12,z,.22),project(x-.12,z,.22)],coat);
-    for(const offset of [-.05,.05])L([project(x+offset,z,.25),project(x+offset*1.4,z)],'#253744',Math.max(1,scale*.04));
-  }
-  // A modest bus shelter lives on the left pavement, not across the windshield.
-  const shelterZ=3.05;
-  if(shelterZ-camera>.75){
-    const x=-4.1,w=1.45,h=2.1,d=1.25;
-    const corners=[project(x,shelterZ,h),project(x+w,shelterZ,h),project(x+w,shelterZ+d,h),project(x,shelterZ+d,h)];
-    P([project(x,shelterZ),project(x+w,shelterZ),project(x+w,shelterZ,h),project(x,shelterZ,h)],'#3c5663');
-    P([project(x,shelterZ,.34),project(x+w,shelterZ,1.65),project(x+w,shelterZ,1.9),project(x,shelterZ,.65)],'#607985');
-    for(const xx of [x,x+w])L([project(xx,shelterZ),project(xx,shelterZ,h)],'#162d3b',Math.max(2,14/(shelterZ-camera)));
-    P(corners,'#9eafb3');L([corners[0],corners[1]],'#17303b',Math.max(3,21/(shelterZ-camera)));
-    P([project(x+.12,shelterZ-.03,.52),project(x+w-.1,shelterZ-.03,.52),project(x+w-.1,shelterZ+.28,.52),project(x+.12,shelterZ+.28,.52)],'#82959b');
-    for(const xx of [x+.25,x+w-.25])L([project(xx,shelterZ,.5),project(xx,shelterZ)],'#1e3541',3);
-    const pole=-2.6;
-    L([project(pole,shelterZ+.8),project(pole,shelterZ+.8,2.1)],'#38505b',3);
-    P([project(pole-.16,shelterZ+.8,2.06),project(pole+.16,shelterZ+.8,2.06),project(pole+.16,shelterZ+.8,1.72),project(pole-.16,shelterZ+.8,1.72)],'#acbdbc');
-  }
-  // Receding lamps and the kerb share the same perspective as the road.
-  for(const z of [21,12,7])for(const side of [-1,1]){
-    if(z-camera<.75)continue;
-    const base=project(side*2.48,z),top=project(side*2.48,z,1.8),tip=project(side*2.25,z,1.85);
-    L([base,top,tip],'#293e4b',Math.max(1,9/(z-camera)));
-    L([tip,project(side*2.15,z,1.85)],'#d9bb92',Math.max(1.2,13/(z-camera)));
-  }
-  fallingSnow();
 }
 
-function hotpotDeparture(progress,direction,headroom,light,palette){
-  const turn=smooth(clamp(progress/.72));
-  hotpotStreet(headroom,turn,direction||-1);
-  if(progress>.65){const approach=clamp((progress-.65)/.35);tunnelEntrance(CX,.25+529.75*approach**3,SC.hotpot,light,headroom,palette);}
+function hotpotConnectingStreet(progress,heading,turn,headroom){
+  const sc=SC.hotpot,advance=5.2*smooth(clamp(progress));
+  const bend=-heading*95*(1-turn);
+  const project=(x,z,h=0)=>{const d=Math.max(.65,z-advance),s=340/d;return [CX+x*s+bend*(1-clamp(2/d)),HY+(1.3-h)*s];};
+  R(-240,-headroom-240,WIDTH+480,HEIGHT+headroom+480,'#304f69');
+  for(let i=0;i<12;i++){
+    const x=i*128-140+(1-turn)*heading*30,h=85+H(i+42)*145;
+    R(x,HY-h,82+H(i+19)*60,h,'#243e54');
+    R(x+16,HY-h-12,23,12,'#243e54');
+  }
+  R(-240,HY,WIDTH+480,HEIGHT-HY+240,'#8aafc9');
+  P([[CX-4,HY],[CX+4,HY],[CX+3*(HEIGHT-HY),HEIGHT],[CX-3*(HEIGHT-HY),HEIGHT]],'#1b3548');
+  // Nearby facades move faster than the skyline as the car accelerates.
+  for(const z of [42,30,21,14,8])for(const side of [-1,1]){
+    const x=side>0?4.6:-8.1,w=3.5,h=7+H(z+side)*5,d=4.8;
+    if(z-advance<.8)continue;
+    const quad=(xx,yy,ww,hh,color)=>P([project(xx,z,yy),project(xx+ww,z,yy),project(xx+ww,z,yy-hh),project(xx,z,yy-hh)],color);
+    const inner=side>0?x:x+w;
+    P([project(inner,z),project(inner,z+d),project(inner,z+d,h),project(inner,z,h)],side<0?'#293449':'#172b3c');
+    quad(x,h,w,h,side<0?'#594052':'#23374b');
+    P([project(x,z,h),project(x+w,z,h),project(x+w,z,h+.08),project(x,z,h+.08)],'#9ac2dc');
+    P([project(x,z,h*.72),project(x+w,z,h*.44),project(x+w,z),project(x,z)],side<0?'#342a3e':'#101e2e');
+    for(let row=0;row<5;row++)for(let col=0;col<3;col++){
+      const wx=x+.35+col*1.04,wy=h-.75-row*1.35;
+      quad(wx,wy,.36,.72,H(z+row*5+col)>.78?'#728da2':'#0c1a29');
+    }
+  }
+  // Snowy kerbs and passing blue lamps share the tunnel's centred road.
+  for(const z of [33,22,13,7.4])for(const side of [-1,1]){
+    const base=project(side*4.1,z),top=project(side*4.1,z,3.1),tip=project(side*3.7,z,3.1);
+    L([base,top,tip],'#0c1e2d',Math.max(1,16/(z-advance)));
+    L([tip,project(side*3.5,z,3.1)],'#b1d0dd',Math.max(1,10/(z-advance)));
+  }
+  for(let i=0;i<10;i++){
+    const depth=(i/10+W.dist*.018)%1,y=HY+depth*depth*(HEIGHT-HY);
+    for(const side of [-1,1]){const x=CX+side*3*(y-HY);L([[x,y],[x+side*6*depth,y+2+depth*5]],'#86afcb',1+depth);}
+  }
+  fallingSnow();
 }
 
 // The street study's vector shapes share the world camera with the other scenery.
@@ -609,33 +553,42 @@ function reeds(x,y,h,seed) {
 }
 
 function castleSmoke() {
-  for (const [x,y,phase] of [[CX-49,HY-63,.2],[CX+53,HY-62,.65]]) {
-    const puffs=[];
-    for (let i=0; i<8; i++) puffs.push((i/8+phase+W.t*.14)%1);
-    puffs.sort((a,b)=>b-a);
-    for (const age of puffs) {
-      const radius=9+age*27;
-      const drift=age*age*109+Math.sin(age*7+phase)*6;
-      g.save();
-      g.globalAlpha=.44*(1-age)*smooth(clamp(age*14));
-      g.translate(x+drift,y-age*112);
-      g.scale(1.25,.77);
-      glow(0,0,radius,'#352c27');
-      g.restore();
+  // Angular ribbons, like the street steam in Hot Pot: no blurred puff balls.
+  const bends=[0,-4,10,4,23,17,37,34,53,62];
+  for(const [x,y,phase,height,color] of [[CX+4,HY-80,.2,124,'#666650'],[CX+101,HY-53,1.8,104,'#74735d']]){
+    const left=[],right=[];
+    for(let i=0;i<bends.length;i++){
+      const t=i/(bends.length-1),drift=Math.sin(W.t*.32+phase+i*.63)*t*4;
+      const mid=x+bends[i]+drift,width=2+t*11;
+      left.push([mid-width,y-t*height]);right.push([mid+width,y-t*height]);
     }
+    P([...left,...right.reverse()],color);
   }
 }
 
 function distantCastle() {
-  const stone='#999780';
-  R(CX-43,HY-31,76,31,stone);
-  for (const [x,w,h] of [[CX-48,37,81],[CX+13,34,62]]) {
-    const top=HY-h;
-    R(x,top+7,w,h-7,stone);
-    for (let i=0; i<3; i++) R(x+i*(w-8)/2,top,8,8,stone);
-    R(x+w*.43,top+22,2,10,'#7b7d69');
-  }
-  // The lower walls disappear behind the ridge; there is no gate facing the road.
+  const stone='#696b56';
+  g.save();g.translate(CX,HY);
+  // Approved broad fortress: one gray-olive silhouette, no lit faces.
+  // The lower walls and foundation disappear behind the existing ridge.
+  P([[-145,10],[-143,-14],[-124,-21],[-118,-28],[-101,-25],
+    [-68,-39],[-48,-33],[-13,-47],[27,-44],[55,-33],[78,-28],
+    [91,-23],[116,-24],[127,-21],[133,-9],[145,10]],stone);
+  P([[-16,8],[-13,-75],[-1,-78],[6,-83],[17,-80],[24,-82],
+    [36,-78],[40,-75],[43,8]],stone);
+  P([[-111,8],[-108,-51],[-112,-53],[-108,-57],[-95,-58],
+    [-87,-56],[-86,-53],[-90,-51],[-86,8]],stone);
+  P([[90,8],[94,-48],[91,-51],[95,-54],[107,-54],[112,-51],
+    [109,-48],[113,8]],stone);
+  // A small arched opening cuts through the distant wall, not a road entrance.
+  g.save();
+  g.beginPath();
+  g.moveTo(-62,9);g.lineTo(-62,-23);
+  g.quadraticCurveTo(-55,-40,-48,-23);g.lineTo(-48,9);g.closePath();
+  g.clip();
+  g.fillStyle=SC.behemoth.far;g.fillRect(-63,-40,16,50);
+  g.restore();
+  g.restore();
 }
 
 function abandonedWeapons() {
@@ -1367,7 +1320,14 @@ function yardDeparture(progress,direction,headroom,light,palette){
   }
 }
 
-function tunnelArch(x,size) {
+function tunnelArch(x,size,frame=null) {
+  if(frame){
+    const y=frame.hy,left=frame.left*size,right=frame.right*size,spring=y-1.2*size;
+    g.beginPath();g.moveTo(x-left,y+size);g.lineTo(x-left,spring);
+    g.bezierCurveTo(x-left,spring-1.1*size,x-left*.38,y-2.7*size,x,y-2.7*size);
+    g.bezierCurveTo(x+right*.38,y-2.7*size,x+right,spring-1.1*size,x+right,spring);
+    g.lineTo(x+right,y+size);return;
+  }
   const width=3*size, spring=HY-1.2*size, base=HY+size;
   g.beginPath();
   g.moveTo(x-width,base);
@@ -1387,7 +1347,7 @@ function tunnelLight(from,to,weight) {
 
 const TUNNEL_TINTS={
  park:{wall:'#18282d',floor:'#2c3a3b',edge:'#56635b',haze:'#516158'},
- hotpot:{wall:'#29232c',floor:'#493835',edge:'#927769',haze:'#a37d60'},
+ hotpot:{wall:'#162b3d',floor:'#1b3548',edge:'#81accd',haze:'#477395'},
  nothing:{wall:'#392d39',floor:'#61515b',edge:'#b59a96',haze:'#bd9d92'},
  behemoth:{wall:'#272d24',floor:'#454936',edge:'#8b8966',haze:'#8b8b65'},
  experiments:{wall:'#142d35',floor:'#28444b',edge:'#6eaaa8',haze:'#629e9c'},
@@ -1397,15 +1357,16 @@ function passagePalette(from,to,amount=0){
  const a=TUNNEL_TINTS[from],b=TUNNEL_TINTS[to];
  return Object.fromEntries(Object.keys(a).map(key=>[key,tunnelLight(a[key],b[key],amount)]));
 }
-function tunnelInterior(x,light,headroom,palette=passagePalette(W.name,W.name)) {
+function tunnelInterior(x,light,headroom,palette=passagePalette(W.name,W.name),frame=null) {
+  const horizon=frame?.hy??HY,left=frame?.left??3,right=frame?.right??3;
   R(0,-headroom,WIDTH,HEIGHT+headroom,palette.wall);
-  g.save();g.globalAlpha=.24;glow(x,HY-12,388,palette.haze);g.restore();
-  const floor=g.createLinearGradient(0,HY,0,HEIGHT);
+  g.save();g.globalAlpha=.24;glow(x,horizon-12,388,palette.haze);g.restore();
+  const floor=g.createLinearGradient(0,horizon,0,HEIGHT);
   floor.addColorStop(0,palette.wall);
   floor.addColorStop(1,palette.floor);
-  P([[x-5,HY],[x+5,HY],[x+3*(HEIGHT-HY),HEIGHT],[x-3*(HEIGHT-HY),HEIGHT]],floor);
-  L([[x-7,HY],[x-3*(HEIGHT-HY),HEIGHT]],palette.edge,2);
-  L([[x+7,HY],[x+3*(HEIGHT-HY),HEIGHT]],palette.edge,2);
+  P([[x-5,horizon],[x+5,horizon],[x+right*(HEIGHT-horizon),HEIGHT],[x-left*(HEIGHT-horizon),HEIGHT]],floor);
+  L([[x-7,horizon],[x-left*(HEIGHT-horizon),HEIGHT]],palette.edge,2);
+  L([[x+7,horizon],[x+right*(HEIGHT-horizon),HEIGHT]],palette.edge,2);
 
   g.save();
   for (let i=11; i>=0; i--) {
@@ -1413,41 +1374,45 @@ function tunnelInterior(x,light,headroom,palette=passagePalette(W.name,W.name)) 
     const size=150/z;
     if (size>540) continue;
     g.globalAlpha=.79*clamp(1-z/77);
-    tunnelArch(x,size);
+    tunnelArch(x,size,frame);
     g.strokeStyle=light;
     g.lineWidth=clamp(size*.048,.8,10);
     g.stroke();
-    R(x-.37*size,HY-2.75*size,.74*size,Math.max(1,.09*size),light);
+    R(x-.37*size,horizon-2.75*size,.74*size,Math.max(1,.09*size),light);
   }
   for (let i=12; i>=0; i--) {
     const z=6*(i+1)-W.dist%6;
     const near=150/Math.max(.27,z), far=150/(z+2.4);
     g.globalAlpha=.48*clamp(1-z/78);
     for (const side of [-1,1]) {
-      P([[x+side*3*far-.04*far,HY+far],[x+side*3*far+.04*far,HY+far],
-          [x+side*3*near+.04*near,HY+near],[x+side*3*near-.04*near,HY+near]],palette.edge);
+      const slope=side<0?left:right;
+      P([[x+side*slope*far-.04*far,horizon+far],[x+side*slope*far+.04*far,horizon+far],
+          [x+side*slope*near+.04*near,horizon+near],[x+side*slope*near-.04*near,horizon+near]],palette.edge);
     }
   }
   g.restore();
 }
 
-function tunnelEntrance(x,size,sc,light,headroom,palette) {
-  const base=HY+size;
-  const rock=g.createLinearGradient(0,HY-4.3*size,0,base);
+function tunnelEntrance(x,size,sc,light,headroom,palette,frame=null) {
+  const horizon=frame?.hy??HY,base=horizon+size;
+  const rock=g.createLinearGradient(0,horizon-4.3*size,0,base);
   rock.addColorStop(0,sc.mid);
   rock.addColorStop(1,sc.ink);
-  P([[x-12*size,base],[x-9*size,base-2.7*size],[x-6.4*size,base-3.5*size],
+  if(frame){
+    P([[x-6*size,base],[x-6*size,base-4.3*size],[x+6*size,base-4.3*size],[x+6*size,base]],sc.ink);
+    L([[x-6*size,base-4.3*size],[x+6*size,base-4.3*size]],sc.edge,Math.max(1,.07*size));
+  }else P([[x-12*size,base],[x-9*size,base-2.7*size],[x-6.4*size,base-3.5*size],
     [x-4.8*size,base-4.6*size],[x-2.2*size,base-4.85*size],
     [x+.9*size,base-4.57*size],[x+3.5*size,base-4.8*size],
     [x+6.6*size,base-3.7*size],[x+8.7*size,base-2.45*size],[x+12*size,base]],rock);
-  tunnelArch(x,size*1.095);
+  tunnelArch(x,size*1.095,frame);
   g.strokeStyle=sc.edge+'87';
   g.lineWidth=Math.max(1,.12*size);
   g.stroke();
   g.save();
-  tunnelArch(x,size);
+  tunnelArch(x,size,frame);
   g.clip();
-  tunnelInterior(x,light,headroom,palette);
+  tunnelInterior(x,light,headroom,palette,frame);
   g.restore();
 }
 
@@ -1506,7 +1471,7 @@ function renderArrival(name,progress,headroom){
   // The same approach continues behind the opening and after clearing the tunnel.
   // Its final frame is exactly the parked composition, so no arrival cut is needed.
   const q=smooth(clamp((progress-EXIT_START)/(1-EXIT_START)));
-  if(name==='hotpot'){hotpotStreet(headroom,1-q,1,true);return;}
+  if(name==='hotpot'){hotpotStreet(headroom);return;}
   if(name==='nothing'){drawScene(name,headroom,{driving:true});return;}
   drawScene(name,headroom,{driving:true,bend:-65*Math.sin(Math.PI*q),approach:q});
 }
@@ -1524,7 +1489,7 @@ function advance(dt,now) {
   const travel=W.travel;
   if (travel) {
     const elapsed=now-travel.start;
-    const settle=travel.to==='nothing'?Math.min(600,travel.duration*(1-EXIT_END)):travel.duration*(1-EXIT_END);
+    const settle=['nothing','hotpot'].includes(travel.to)?Math.min(600,travel.duration*(1-EXIT_END)):travel.duration*(1-EXIT_END);
     const approachAt=travel.duration-settle;
     W.progress=elapsed<approachAt
       ? EXIT_END*clamp(elapsed/approachAt)

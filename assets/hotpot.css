@@ -1,0 +1,99 @@
+/* Art and interactions share one cover-sized coordinate system. */
+html:has(#journey:not([hidden])),body:has(#journey:not([hidden])) { overflow: clip; }
+.vignette-hotpot .hotpot-look-up {
+  left: var(--hotpot-look-x, 75%);
+  top: var(--hotpot-look-y, 42%);
+  transform: translate(-50%, -50%);
+}
+.vignette-hotpot .hotpot-exterior {
+  bottom: var(--hotpot-dashboard-height, 20%);
+  background: #183044;
+}
+.vignette-hotpot .hotpot-dining { bottom: 0; background: #30252b; }
+.vignette-hotpot .hotpot-field {
+  width: max(100cqw, calc(100cqh * 1834 / 858));
+  height: max(100cqh, calc(100cqw * 858 / 1834));
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.vignette-hotpot .hotpot-kitchen-field {
+  width: max(100cqw, calc(100cqh * 1586 / 992));
+  height: max(100cqh, calc(100cqw * 992 / 1586));
+  top: auto;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vignette-hotpot .hotpot-plate { object-fit: fill; user-select: none; }
+.vignette-hotpot .vignette-objects { inset: 0; height: 100%; }
+.vignette-hotpot .hotpot-entrance {
+  left: 35%;
+  top: 41.5%;
+  width: 5%;
+  height: 26%;
+  border-radius: 0;
+}
+.vignette-hotpot .hotpot-entrance span {
+  top: calc(100% + 12px);
+  padding: 8px 13px;
+  font: 400 clamp(13px, 1.2vw, 19px)/1.3 var(--label-font, monospace);
+}
+.vignette-hotpot .vignette-pot {
+  top: 51.7%;
+  left: 51%;
+  width: 23%;
+  border-radius: 0;
+  pointer-events: none;
+}
+.vignette-hotpot .vignette-pot > svg { width: 100%; height: auto; overflow: visible; }
+.vignette-hotpot .vignette-pot:hover svg { filter: none; }
+.vignette-hotpot .pot-steam { opacity: .6; }
+.vignette-hotpot .vignette-pot[data-sim] .pot-steam { stroke-width: 7px; }
+.vignette-hotpot .vignette-ingredient {
+  width: 13%;
+  aspect-ratio: 1.4;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.vignette-hotpot [data-ingredient="mushroom"] { --ingredient-x: 32%; --ingredient-y: 77%; }
+.vignette-hotpot [data-ingredient="greens"] { --ingredient-x: 70%; --ingredient-y: 75%; }
+.vignette-hotpot [data-ingredient="tofu"] { --ingredient-x: 61%; --ingredient-y: 86%; }
+.vignette-hotpot .vignette-ingredient .ingredient-plate { top: 54%; filter: drop-shadow(0 4px 0 #30212699); }
+.vignette-hotpot .vignette-ingredient .ingredient-food { top: 20%; width: 78%; overflow: visible; }
+.vignette-hotpot .vignette-ingredient .ingredient-label {
+  top: 85%;
+  bottom: auto;
+  padding: 5px 11px;
+  color: #332a26;
+  background: #edc88f;
+  border: 1px solid #b28b5f;
+  border-radius: 2px;
+  box-shadow: 3px 4px 0 #33232bbb;
+  font: 500 clamp(12px, 1.23vw, 20px)/1.2 system-ui, sans-serif;
+}
+.vignette-hotpot .vignette-ingredient:hover:not(:disabled) .ingredient-label,
+.vignette-hotpot .vignette-ingredient:focus-visible .ingredient-label { background: #ffe1a6; color: #332a26; }
+.vignette-hotpot .table-instruction {
+  left: 27%;
+  top: 91%;
+  width: 20%;
+  padding: 1% 1.2%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  background: #e8bd81;
+  color: #362721;
+  border: 0;
+  box-shadow: -7px 7px 0 #34232b99;
+  text-align: center;
+  font: italic clamp(12px, 1.38vw, 22px)/1.25 Georgia, serif;
+  white-space: nowrap;
+}
+.vignette-hotpot .table-instruction span { display: block; border-bottom: 1px solid #9e754d66; padding-bottom: 3px; }
+.vignette-hotpot .table-instruction small { display: block; padding-top: 4px; font: 400 clamp(9px, .75vw, 12px)/1.2 var(--label-font, monospace); }
+.vignette-hotpot [data-cooking] .ingredient-food { z-index: 4; }
+@media (prefers-reduced-motion: reduce) {
+  .vignette-hotpot .pot-steam { animation: none; }
+}

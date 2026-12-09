@@ -1,0 +1,10 @@
+/* A single collection cover made from the existing, source-verified project images. */
+.experiment-cover{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#193039;width:100%;}
+.experiment-cover>figure{position:relative;margin:0;min-width:0;overflow:hidden;background:#10212a;}
+.experiment-cover .real-project-image{display:block;width:100%;height:100%;aspect-ratio:16/10;object-fit:contain;background:#10212a;}
+.experiment-cover>figure>figcaption{position:absolute;left:0;right:0;bottom:0;padding:7px 9px;background:#10212ae8;color:#eee4c8;font:11px/1.3 Consolas,monospace;border:0;}
+.experiment-cover-full>.experiment-cover .real-project-image{max-height:none;}
+.station-preview-image>.experiment-cover{max-height:210px;}
+.station-preview-image .experiment-cover>figure>figcaption{display:none;}
+.project-art>.experiment-cover{position:absolute;inset:0;}
+@media(max-width:650px){.experiment-cover{grid-template-columns:repeat(2,minmax(0,1fr));}.experiment-cover>figure>figcaption{font-size:9px;padding:5px 6px;}}

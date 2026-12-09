@@ -13,6 +13,7 @@ const drawings = {
 const icon = (name, label='') => `<svg viewBox="0 0 100 100" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} xmlns="http://www.w3.org/2000/svg">${drawings[name]}</svg>`;
 const escapeMarkup = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function projectPicture(p,index=0,single=false){
+ if(p.coverProjects&&!single)return `<div class="experiment-cover">${p.coverProjects.map(item=>`<figure>${projectPicture(item,0,true)}<figcaption>${escapeMarkup(item.title)}</figcaption></figure>`).join('')}</div>`;
  if(p.collection&&!single)return `<div class="collection-mosaic">${p.collection.map((item,i)=>{
   const photoIndex=p.images.findIndex(photo=>photo.originalUrl===item.imageUrl);
   return `<div class="collection-tile ${photoIndex<0?'collection-note':''}">${photoIndex>=0?projectPicture(p,photoIndex,true):`<small>EXPERIMENT ${String(i+1).padStart(2,'0')}</small>`}<span>${escapeMarkup(item.title)}</span></div>`;
@@ -20,6 +21,7 @@ function projectPicture(p,index=0,single=false){
  const photo=p.images?.[index];return photo?`<img class="real-project-image" src="${escapeMarkup(photo.src)}" alt="${escapeMarkup(photo.alt||p.title+' — project image')}" decoding="async">`:icon(p.icon);
 }
 function projectPhotos(p){
+ if(p.coverProjects)return `<section class="detail-photo-lead" aria-label="Project images"><figure class="project-photo experiment-cover-full">${projectPicture(p)}<figcaption>Selected experiments · games, VR, installations and alternative controllers</figcaption></figure></section>`;
  const photos=p.collection?`<figure class="project-photo collection-full">${projectPicture(p)}<figcaption>Seven experiments · rendering, procedural tools and playful interaction</figcaption></figure>`:(p.images||[]).map((photo,i)=>`<figure class="project-photo">${projectPicture(p,i)}<figcaption>${escapeMarkup(photo.alt||p.title)}</figcaption></figure>`).join('');
  return photos?`<section class="detail-photo-lead" aria-label="Project images"><div class="project-photo-grid">${photos}</div></section>`:'';
 }
@@ -79,6 +81,7 @@ for(const p of [...projects,...Object.values(experimentDetails)]){
  if(source){Object.assign(p,source);delete p.video;}
 }
 // Keep the stop overview in sync with the complete, source-verified experiment pool.
+projects.find(p=>p.id==='experiments').coverProjects=['uprooted','museum','plant','myecho','oceanside','shield'].map(id=>experimentDetails[id]).filter(p=>p?.images?.length);
 const experimentBriefs={
  secretbase:'A short visual narrative puzzle made in 48 hours, where changing image exposure reveals hidden clues.',
  myecho:'An interactive mountain simulation that echoes the visitor’s voice, expressing a longing for escape during isolation.',
@@ -344,7 +347,7 @@ function travel(id,direction){
  if(mode!=='journey')setMode('journey');stowGuide();cancelTravel();const token=travelToken;
  itinerary.push(id);junctionOffset=0;
  // Keep the existing tunnel timing; the house only needs a brief final settle.
- departureId=current;const duration=id==='nothing'?6900:9000;
+ departureId=current;const duration=['nothing','hotpot'].includes(id)?6900:9000;
  screen='travel';current=p.id;$('#journey').dataset.station='';scene.travel?.(p.scene,duration,direction||'straight');$('#drive-note').hidden=true;radio('DRIVING','→ '+places[id].name);
  $('#route-bar').style.setProperty('--steer-duration','3.4s');
  $('#route-bar').dataset.turn=direction||'straight';moveRouteCar(id,motion?duration:0);
