@@ -119,7 +119,7 @@
       animate(exterior, [{opacity:1,scale:'1'},{opacity:0,scale:'1.035'}], {duration:320,easing:'ease-in-out'}, () => {
         exterior.hidden = true;
         dining.hidden = false;
-        root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true}));
+        root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true,detail:{inside:true}}));
         stage = 'room';
         animate(dining,[{opacity:0,scale:'.985'},{opacity:1,scale:'1'}],{duration:420,easing:'ease-out'},()=>{});
         if (focus) choices[0].focus({ preventScroll: true });
@@ -148,6 +148,7 @@
           delete choice.dataset.cooking;
           choice.classList.add('ingredient-added');
           inBroth.classList.add('in-broth');
+          window.portfolioAudio?.play(window.portfolioAudio.randomSfx('SFX_Ingredient_Added_',3),{volume:.7});
           pot.dataset.sim = ++cooked;
           choice.querySelector('.ingredient-label').textContent='✓ Added';
           instruction.textContent=cooked===3?'Dinner is ready.':`${cooked} / 3 ingredients added`;
@@ -309,7 +310,7 @@
       popup.close();
       front.hidden = true;
       room.hidden = false;
-      root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true}));
+      root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true,detail:{inside:true}}));
       room.dataset.houseRoom = 'shared';
       const art = window.caughtRoomArt;
       field.innerHTML = `${art.svg}<div class="house-directions-layer" data-house-directions></div><div class="caught-hotspots">${art.hotspots.map(({id,x,y,width,height}) =>
@@ -829,6 +830,7 @@
 
     function close(restoreFocus = false) {
       const wasOpen = pending || !element.hidden;
+      const wasDialogue = !element.hidden && element.classList.contains('station-dialogue-popup');
       // A close also cancels a card that is waiting for its keepsake or image.
       requestId++;
       pending = false;
@@ -838,6 +840,7 @@
       element.hidden = true;
       anchor = null;
       projectId = null;
+      if (wasDialogue) window.portfolioAudio?.play('SFX_Character_Dialogue_Close_01', { volume: 0.65 });
       if (restoreFocus) formerAnchor?.focus({ preventScroll: true });
       if (wasOpen) options.onPopupChange?.(false);
       onClose?.();

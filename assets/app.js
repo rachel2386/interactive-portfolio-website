@@ -4,6 +4,9 @@
 const $ = s => document.querySelector(s);
 const scene = window.portfolioScene;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let envelopeCluePlayed = false;
+let welcomeAmbienceTimer = 0;
+window.portfolioAudio?.preload?.('MUS_Clue_Sting_01');
 const drawings = {
   deer: '<path d="M30 37 21 24 23 10M22 26 11 21 8 11M21 23 12 8M70 37 79 24 77 10M78 26 89 21 92 11M79 23 88 8" fill="none" stroke="#d7c59c" stroke-width="5" stroke-linecap="round"/><path d="m30 37 20 6 20-6-8 33-12 17-12-17Z" fill="#9b8967"/><path d="m30 39-15-5 11 16 10 2m34-13 15-5-11 16-10 2" fill="#697052"/><path d="m40 49 3 11m17-11-3 11" stroke="#35392a" stroke-width="3"/><path d="m44 73 6 7 6-7" fill="#35392a"/>',
   pot: '<path d="M31 28q-12-10 0-21m19 21q-12-10 0-21m19 21q-12-10 0-21" fill="none" stroke="#f6ddbf" stroke-width="3" stroke-linecap="round"/><path d="M20 48H9v15h15m56-15h11v15H76" fill="none" stroke="#c66a54" stroke-width="5"/><path d="M18 46h64l-9 35H27Z" fill="#d48067"/><ellipse cx="50" cy="46" rx="33" ry="12" fill="#f1bc83"/><ellipse cx="50" cy="46" rx="27" ry="8" fill="#b9614f"/><path d="m32 44 10-5 5 6m13-3 7 6m-16-1 3 5" fill="none" stroke="#d5c39a" stroke-width="5" stroke-linecap="round"/><path d="m32 43 4 5m30-6-5 6" stroke="#84a782" stroke-width="3"/><path d="M31 68h38" stroke="#efbca2" stroke-width="2"/>',
@@ -131,6 +134,11 @@ const places={
 };
 const dialog=$('#project-dialog');
 const getProject=id=>projects.find(p=>p.id===id)||experimentDetails[id];
+const exteriorAmbiences={hotpot:'AMB_EXT_Winter_01',nothing:'AMB_EXT_Neighborhood_01',behemoth:'AMB_EXT_Swamp_01',experiments:'AMB_EXT_Junkyard_01'};
+const interiorAmbiences={hotpot:'AMB_INT_Winter_01',nothing:'AMB_INT_Neighborhood_01'};
+function exteriorAmbience(id){return exteriorAmbiences[id]||'AMB_EXT_Winter_01';}
+function interiorAmbience(id){return interiorAmbiences[id]||exteriorAmbience(id);}
+function randomTravelMusic(){return ['MUS_Travel_01','MUS_Travel_02','MUS_Travel_03'][Math.floor(Math.random()*3)];}
 function hideDirections(){const sign=$('#route-signpost');sign.hidden=true;sign.innerHTML='';delete sign.dataset.stateKey;sign.classList.remove('yard-directions','kitchen-directions','swamp-directions','house-directions','stop-complete','is-folded');if(sign.parentElement!==$('#journey'))$('#journey').insertBefore(sign,$('#car-scene'));}
 function cancelTravel(keepInk=false){keepsakeReveal?.cancel();if(!keepInk)window.portfolioInkTransition?.cancel();directionsFolded=false;hideDirections();window.portfolioStations?.destroy();clearTimeout(travelTimer);travelToken++;$('#journey').classList.remove('flying');}
 function focusContent(){const heading=$('#journey-content h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
@@ -179,6 +187,7 @@ function showDirections(){
   sign.hidden=false;return;
  }
  turnPair=getTurnPair();const final=visited.size===projects.length;
+ if(final)window.portfolioAudio?.preload?.(['MUS_Outro_01','AMB_EXT_Outro_01']);
  if(!final&&!turnPair.length)return;
  const options=final?[{id:'sky',short:'Sky Road',route:'Up the mountain. Beyond the horizon.'}]:turnPair;
  sign.classList.toggle('one-way',options.length===1);sign.classList.toggle('sky-sign',final);
@@ -209,16 +218,19 @@ function moveRouteCar(id,duration=0){
 }
 function collect(p){
  const fresh=!visited.has(p.id);visited.add(p.id);scene.collect(p.slot,visited.size);renderProgress();
- if(fresh){$('#souvenirs').classList.remove('new-keepsake');void $('#souvenirs').offsetWidth;$('#souvenirs').classList.add('new-keepsake');}
+ if(fresh){window.portfolioAudio?.play('SFX_Achievement_Added_01',{volume:.7});window.portfolioAudio?.play('SFX_Pouch_Close_01',{volume:.5});$('#souvenirs').classList.remove('new-keepsake');void $('#souvenirs').offsetWidth;$('#souvenirs').classList.add('new-keepsake');}
  showDirections();
 }
 async function revealKeepsake(p){
  if(visited.has(p.id))return;
  if(keepsakeReveal)return keepsakeReveal.promise;
+ window.portfolioAudio?.preload?.('SFX_Achievement_Whoosh_01');
+ window.portfolioAudio?.preload?.('MUS_Clue_Sting_01');
  hideDirections();
  const layer=document.createElement('div');layer.className='keepsake-reveal';
  layer.innerHTML=`<div class="keepsake-announcement" role="status"><small>NEW KEEPSAKE UNLOCKED</small><strong>${p.id==='behemoth'?'An antlered reminder':p.souvenir}</strong><p>Something to carry from here.</p></div><div class="keepsake-flight" aria-hidden="true">${icon(p.icon)}</div><button class="keepsake-continue">Continue →</button>`;
  document.body.append(layer);
+ window.portfolioAudio?.play('MUS_Clue_Sting_01',{bus:'music',volume:.42});
  const token={canceled:false,animations:[],cancel(){this.canceled=true;this.animations.forEach(a=>a.cancel());layer.remove();}};
  keepsakeReveal=token;
  token.promise=(async()=>{
@@ -244,6 +256,7 @@ async function revealKeepsake(p){
    const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2;
    message.style.opacity='0';proceed.style.visibility='hidden';
    if(motion){
+    window.portfolioAudio?.play('SFX_Achievement_Whoosh_01',{volume:.65});
     await animate(sprite,[{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${dx*.42}px),calc(-50% + ${Math.min(-55,dy*.15)}px)) scale(.8)`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${Math.min(to.width,to.height)/96})`}],{duration:850,easing:'cubic-bezier(.45,0,.25,1)'});
    }else await animate(sprite,[{opacity:1},{opacity:0}],{duration:180});
    if(token.canceled)return;
@@ -291,7 +304,14 @@ function stowGuide(){
  setCabin(true);
 }
 function welcome(){
+ const returningFromFinale=skyCommitted||screen==='gallery'||screen==='flying';
+ if(welcomeAmbienceTimer)window.clearTimeout(welcomeAmbienceTimer);
+ welcomeAmbienceTimer=0;
+ envelopeCluePlayed=false;
  const guide=$('#work-view');guide.remove();guide.hidden=true;
+ window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.stopCar();
+ if(returningFromFinale){window.portfolioAudio?.setAmbience(null,.8);welcomeAmbienceTimer=window.setTimeout(()=>{welcomeAmbienceTimer=0;if(screen==='welcome')window.portfolioAudio?.setAmbience('AMB_EXT_Winter_01',.8);},800);}
+ else window.portfolioAudio?.setAmbience('AMB_EXT_Winter_01');
  cancelTravel();visited.clear();itinerary=[];skyCommitted=false;junctionOffset=0;departureId=null;hasKey=false;scene.reset?.();$('#journey').dataset.station='';screen='welcome';current=null;scene.sky(false);scene.scene('park');scene.stop();moveRouteCar(null);
  $('#journey').classList.add('at-glovebox');
  setCabin(false);
@@ -311,12 +331,13 @@ function welcome(){
  $('#route-bar').insertBefore(guide,$('.dashboard-route'));
  $('#skip-journey').onclick=e=>e.stopPropagation();
  $('#open-letter').onclick=()=>{
+  if(!envelopeCluePlayed){envelopeCluePlayed=true;window.portfolioAudio?.play('MUS_Clue_Sting_01',{bus:'music',volume:.42});}
   $('.glovebox-scene').classList.add('envelope-open');
   $('#welcome-letter').hidden=false;$('#open-letter').hidden=true;$('#open-letter').setAttribute('aria-expanded','true');
   $('#start-drive').hidden=true;guide.hidden=true;$('#fold-letter').focus({preventScroll:true});
  };
  $('#fold-letter').onclick=revealInvitation;
- $('#start-drive').onclick=showRoutes;renderProgress();
+ $('#start-drive').onclick=()=>{window.portfolioAudio?.play('MUS_Clue_Sting_02',{bus:'music',volume:.42});showRoutes();};renderProgress();
 }
 function radio(status,message){$('#radio-status').textContent=status;$('#radio-line').textContent=message;}
 function showRoutes(){
@@ -324,6 +345,7 @@ function showRoutes(){
  stowGuide();
  cancelTravel();screen='routes';scene.sky(false);scene.depart?.();$('#journey').dataset.station='';$('#drive-note').hidden=true;
  radio('CROSSROADS','INDICATE YOUR NEXT TURN');
+ window.portfolioAudio?.startCar();window.portfolioAudio?.setAmbience(exteriorAmbience(current));
  $('#journey-content').innerHTML='';
  renderProgress();showDirections();
 }
@@ -336,7 +358,7 @@ function returnToCar(next){
  // after the cabin has returned and the visitor can recognise the same curb.
  window.portfolioInkTransition(()=>{
   if(token!==travelToken)return;
-  stowGuide();$('#journey-content').innerHTML='';radio('PARKED','ENGINE IDLING');
+  stowGuide();$('#journey-content').innerHTML='';radio('PARKED','ENGINE IDLING');window.portfolioAudio?.startCar();window.portfolioAudio?.setAmbience(exteriorAmbience(current));
  });
  travelTimer=setTimeout(()=>{if(token===travelToken)next();},720);
  return true;
@@ -349,16 +371,19 @@ function travel(id,direction){
  // Keep the existing tunnel timing; the house only needs a brief final settle.
  departureId=current;const duration=['nothing','hotpot'].includes(id)?6900:9000;
  screen='travel';current=p.id;$('#journey').dataset.station='';scene.travel?.(p.scene,duration,direction||'straight');$('#drive-note').hidden=true;radio('DRIVING','→ '+places[id].name);
+ window.setTimeout(()=>{if(token===travelToken&&mode==='journey'&&screen==='travel')window.portfolioAudio?.arriveCar();},Math.max(0,duration-1500));
+ window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience(null,1.5);window.setTimeout(()=>{if(token===travelToken&&mode==='journey'&&screen==='travel')window.portfolioAudio?.play(randomTravelMusic(),{bus:'music',volume:.5,fadeIn:0});},500);
  $('#route-bar').style.setProperty('--steer-duration','3.4s');
  $('#route-bar').dataset.turn=direction||'straight';moveRouteCar(id,motion?duration:0);
  $('#journey-content').innerHTML=`<div class="driving-caption"><span>${chapters[id].name} · ahead</span><button class="text-button" data-arrive="${id}">Skip drive →</button></div>`;
  renderProgress();focusContent();travelTimer=setTimeout(()=>{if(token===travelToken)arrive(id)},motion?duration:0);
 }
 const travelLines={hotpot:'The city lights come on. Somewhere above the traffic, a single kitchen window is warm.',nothing:'The towers give way to front lawns. A pink house. A forgotten wallet. What could possibly go wrong?',behemoth:'The road disappears into reeds. Fog rolls over the windshield. Something is moving out there.',experiments:'Past the last house, the road turns to gravel. Someone’s discarded idea might be your next discovery.'};
-function arrive(id,illustrated=false){
+function arrive(id,illustrated=false,skipDrive=false){
  if(skyCommitted)return;
+ window.portfolioAudio?.arriveCar({finalize:true,skipDrive});if(skipDrive)window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.setAmbience(exteriorAmbience(id),1.6);
  cancelTravel(illustrated);const p=getProject(id);if(!p)return;screen='station';current=id;$('#journey').dataset.station=id;scene.arrive?.(p.scene);scene.stop();
- $('#drive-note').hidden=true;$('#toast').classList.remove('show');radio('PARKED','ENGINE IDLING');moveRouteCar(id);$('#route-bar').dataset.turn='';
+ $('#drive-note').hidden=true;$('#toast').classList.remove('show');radio('PARKED','ENGINE OFF');moveRouteCar(id);$('#route-bar').dataset.turn='';
  window.portfolioStations.mount(id,$('#journey-content'),{onDetails:key=>openProject(key||id),onNext:showRoutes,onMessage:()=>{},onDiscover:()=>revealKeepsake(p),onPopupChange:open=>{if(open){if(id==='experiments')directionsFolded=true;hideDirections();}else showDirections();},motion});
  renderProgress();focusContent();
 }
@@ -366,14 +391,16 @@ function gallery(){
  if(skyCommitted||visited.size!==projects.length)return;
  if(returnToCar(gallery))return;
  skyCommitted=true;itinerary.push('sky');
+ window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience('AMB_EXT_Outro_01',1.2);window.portfolioAudio?.play('MUS_Outro_01',{bus:'music',volume:.42});
  $('#journey').dataset.station='';radio('CLIMBING','THE SKY ROAD');
  if(mode!=='journey')setMode('journey');setCabin(true);cancelTravel();screen='flying';$('#journey').classList.add('flying');$('#drive-note').hidden=true;renderProgress();moveRouteCar('sky',motion?22000:0);
  scene.fly?.(motion?22000:0);
  $('#journey-content').innerHTML=`<div class="sky-caption"><p>The road climbs. The horizon opens.</p><button class="text-button" data-action="gallery-now">Arrive now →</button></div><div class="flight-memories" aria-hidden="true">${itinerary.filter(id=>id!=='sky').map((id,i)=>{const p=getProject(id);return `<div class="flight-memory flight-memory-${i}" style="--appear:${14+i*1.2}s">${cloudShape}<div class="cloud-body">${icon(p.icon)}<strong>${p.short}</strong></div></div>`;}).join('')}</div>`;
  const token=travelToken;travelTimer=setTimeout(()=>{if(token===travelToken)renderGallery()},motion?22000:0);
 }
-function renderGallery(){
+function renderGallery(fadeOutro=false){
  if(!skyCommitted)return;
+ window.portfolioAudio?.arriveCar({finalize:true});if(fadeOutro)window.portfolioAudio?.fadeMusic(.25);
  cancelTravel();screen='gallery';scene.sky(true);moveRouteCar('sky');radio('A NEW DAY','WHERE TO NEXT?');$('#drive-note').hidden=true;$('#toast').classList.remove('show');
  $('#journey-content').innerHTML=`<section class="cloud-gallery"><p class="eyebrow">SKY ROAD · THE NEXT CHAPTER</p><h1>Where do we go <em>from here?</em></h1><p>These are the worlds I’ve helped make.<br>The next one could be ours.</p><div class="clouds">${itinerary.filter(id=>id!=='sky').map(id=>{const p=getProject(id);return `<button class="cloud-card" data-project="${p.id}">${cloudShape}<span class="cloud-body">${icon(p.icon)}<strong>${p.short}</strong><small>Revisit this world ↗</small></span></button>`;}).join('')}</div><div class="hero-actions"><a class="primary sky-invite" href="https://rachelqxl.wixsite.com/home#comp-mrti55j3" target="_blank" rel="noopener noreferrer">Let’s work together <span>↗</span></a><a class="text-button sky-portfolio" href="https://rachelqxl.wixsite.com/home" target="_blank" rel="noopener noreferrer">Browse all my work ↗</a><button class="text-button" data-action="restart">Start a new journey ↻</button></div></section>`;
  renderProgress();focusContent();
@@ -390,13 +417,18 @@ function openGuide(){
  $('#guide-entries').innerHTML=projects.map((p,i)=>`<section><div class="guide-specimen">${icon(p.icon)}<span class="guide-specimen-number">${String(i+1).padStart(2,'0')}</span></div><div class="guide-observation"><span class="guide-stop-number">${fieldNotes[p.id][0]}</span><h3>${chapters[p.id].name}</h3><p>${chapters[p.id].note}</p><span class="guide-collectible">${visited.has(p.id)?p.title:"A CHAPTER STILL TO UNFOLD"}</span></div></section>`).join('');
  window.portfolioArt?.inkGuideSpecimens();guideDialog.showModal();$('#close-guide').focus({preventScroll:true});
 }
-$('#close-guide').onclick=()=>guideDialog.close();
-$('#guide-browse').onclick=()=>guideDialog.close();
+ $('#close-guide').onclick=()=>guideDialog.close();
+let suppressGuideCloseSound=false;
+guideDialog.addEventListener('close',()=>{
+ if(!suppressGuideCloseSound)window.portfolioAudio?.play('SFX_TravelGuide_Close_01',{volume:.65});
+ suppressGuideCloseSound=false;
+});
+$('#guide-browse').onclick=()=>{suppressGuideCloseSound=true;guideDialog.close();};
 guideDialog.addEventListener('click',e=>{if(e.target===guideDialog){const r=guideDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guideDialog.close();}});
 function openProject(id){
  const p=getProject(id);if(!p)return;lastFocus=document.activeElement;if(mode==='journey'&&!visited.has(p.stationId||p.id))collect(getProject(p.stationId||p.id));
  hideDirections();
- $('#detail-body').innerHTML=`<article class="detail-content"><div class="detail-heading"><div><p class="eyebrow">${p.category.toUpperCase()} / ${p.date}</p><h1 id="detail-title">${p.title}</h1></div>${icon(p.icon,p.souvenir)}</div><p class="detail-summary">${p.summary}</p>${projectPhotos(p)}<div class="detail-meta"><div><span>MY ROLE</span>${p.role}</div><div><span>PLATFORM & TOOLS</span>${p.platform}</div><div><span>PROJECT PERIOD</span>${p.date}</div></div><div class="detail-columns"><section><h2>What I brought to the project</h2>${contributionList(p)}</section></div>${projectMedia(p)}<div class="detail-bottom"><a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.sourceLabel || (p.playUrl ? "Project on my portfolio" : p.id === "goodday" ? "Game page on itch.io" : "Source & full case study: my existing portfolio")} ↗</a><button class="primary dark" data-action="detail-next">${mode==='work'?'Back to the Travel Guide':skyCommitted?'Back to the clouds':'Back to the roadside'} <span>→</span></button></div></article>`;
+ $('#detail-body').innerHTML=`<article class="detail-content"><div class="detail-heading"><div><p class="eyebrow">${p.category.toUpperCase()} / ${p.date}</p><h1 id="detail-title">${p.title}</h1></div>${icon(p.icon,p.souvenir)}</div><p class="detail-summary">${p.summary}</p>${projectPhotos(p)}<div class="detail-meta"><div><span>MY ROLE</span>${p.role}</div><div><span>PLATFORM & TOOLS</span>${p.platform}</div><div><span>PROJECT PERIOD</span>${p.date}</div></div><div class="detail-columns"><section><h2>What I brought to the project</h2>${contributionList(p)}</section></div>${projectMedia(p)}<div class="detail-bottom"><a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.sourceLabel || (p.playUrl ? "Project on my portfolio" : p.id === "goodday" ? "Game page on itch.io" : "Source & full case study: my existing portfolio")} ↗</a><button class="primary dark ${skyCommitted&&mode==='journey'?'back-to-clouds':''}" data-action="detail-next">${mode==='work'?'Back to the Travel Guide':skyCommitted?'Back to the clouds':'Back to the roadside'} <span>→</span></button></div></article>`;
  dialog.showModal();dialog.scrollTop=0;document.body.style.overflow='hidden';$('#close-detail').focus();
 }
 function closeProject(){dialog.close();}
@@ -405,13 +437,19 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoun
 $('#close-detail').onclick=closeProject;
 $('#home').onclick=()=>{setMode('journey');welcome();focusContent();};
 $('#journey-view').onclick=()=>setMode('journey');$('#work-view').onclick=openGuide;$('#back-road').onclick=()=>setMode('journey');
-function syncMotion(){$('#journey').dataset.motion=String(motion);scene.motion(motion);window.portfolioStations?.setMotion?.(motion);$('#motion').setAttribute('aria-pressed',String(!motion));$('#motion').setAttribute('aria-label',motion?'Pause scenery animation':'Resume scenery animation');$('#motion').innerHTML=motion?'Ⅱ <span>Pause scenery</span>':'▷ <span>Resume scenery</span>';if(!motion&&screen==='flying')renderGallery();else if(!motion&&screen==='travel')arrive(current);}
+function syncMotion(){
+ $('#journey').dataset.motion=String(motion);scene.motion(motion);window.portfolioStations?.setMotion?.(motion);$('#motion').setAttribute('aria-pressed',String(!motion));$('#motion').setAttribute('aria-label',motion?'Pause scenery animation':'Resume scenery animation');$('#motion').innerHTML=motion?'Ⅱ <span>Pause scenery</span>':'▷ <span>Resume scenery</span>';
+ if(!motion&&screen==='flying')renderGallery(true);else if(!motion&&screen==='travel')arrive(current,false,true);
+}
 $('#motion').onclick=()=>{motion=!motion;syncMotion();};
 document.addEventListener('click',e=>{
- if(mode==='journey'&&screen==='welcome'&&e.target.closest('#journey')&&!e.target.closest('#welcome-letter,#open-letter,#home'))revealInvitation();
+ if(mode==='journey'&&screen==='welcome'&&e.target.closest('#journey')&&!e.target.closest('#welcome-letter,#open-letter,#home')){
+  if(!$('#welcome-letter').hidden)window.portfolioAudio?.play('SFX_Envelope_Close_01',{volume:.65});
+  revealInvitation();
+ }
  const el=e.target.closest('button');if(!el)return;
  if(el.dataset.routeChoice){if(el.dataset.routeChoice==='sky')gallery();else travel(el.dataset.routeChoice,el.dataset.direction);}
- else if(el.dataset.arrive)arrive(el.dataset.arrive);
+ else if(el.dataset.arrive)arrive(el.dataset.arrive,false,true);
  else if(el.dataset.project){
   if(el.classList.contains('cloud-card')&&motion&&el.animate){
    if(el.dataset.bouncing)return;el.dataset.bouncing='true';
@@ -419,10 +457,14 @@ document.addEventListener('click',e=>{
   }else openProject(el.dataset.project);
  }
  else if(el.dataset.filter){const f=el.dataset.filter;renderWork(f);[...$('#filters').children].find(b=>b.dataset.filter===f).focus();}
- else switch(el.dataset.action){case'linger':directionsFolded=true;hideDirections();showDirections();$('#route-signpost button')?.focus({preventScroll:true});break;case'resume-directions':directionsFolded=false;hideDirections();showDirections();$('#route-signpost button')?.focus({preventScroll:true});break;case'other-turns':junctionOffset++;hideDirections();showDirections();break;case'work':openGuide();break;case'restart':setMode('journey');welcome();focusContent();break;case'gallery-now':renderGallery();break;case'detail-next':closeProject();break;}
+ else switch(el.dataset.action){case'linger':directionsFolded=true;hideDirections();showDirections();$('#route-signpost button')?.focus({preventScroll:true});break;case'resume-directions':directionsFolded=false;hideDirections();showDirections();$('#route-signpost button')?.focus({preventScroll:true});break;case'other-turns':junctionOffset++;hideDirections();showDirections();break;case'work':openGuide();break;case'restart':setMode('journey');welcome();focusContent();break;case'gallery-now':renderGallery(true);break;case'detail-next':closeProject();break;}
 });
 document.addEventListener('visibilitychange',()=>scene.active(!document.hidden&&mode==='journey'));
 document.addEventListener('portfolio-yard-ready',()=>showDirections());
-document.addEventListener('portfolio-on-foot',()=>{if(screen==='station')setCabin(false);});
+document.addEventListener('portfolio-on-foot',event=>{
+ if(screen==='station')setCabin(false);
+ window.portfolioAudio?.stopCar();
+ window.portfolioAudio?.setAmbience(event.detail?.inside?interiorAmbience(current):exteriorAmbience(current),1.3);
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='welcome'&&!dialog.open&&mode==='journey')revealInvitation();});
 updateClock();setInterval(updateClock,1000);welcome();syncMotion();

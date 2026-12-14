@@ -80,6 +80,7 @@ body{--story-font:Consolas,monospace;--label-font:Consolas,monospace;background:
 #journey,#work{height:calc(100dvh - 52px);min-height:0}
 .journey-top{top:12px;right:24px;left:auto;z-index:7}.journey-top>span{display:none}
 #motion{background:#14232bc9;border:1px solid #5b6b6477;padding:6px 10px;min-height:32px;font:10px Consolas,monospace}
+#audio-toggle{background:#14232bc9;border:1px solid #5b6b6477;padding:6px 10px;min-height:32px;font:10px Consolas,monospace;color:#d8ddcf;cursor:pointer}
 .cloud-card>svg path{fill:#e8d9bd}.cloud-card strong{color:#3d514e}
 .flight-memory>.project-cloud-outline path{fill:#e8d9bd;stroke:none}
 .welcome-letter,.ignition-key>span,.road-sign strong,.direction-arm strong,.stop-summary h2,.stop-next h2,.stop-return-controls button,.detail-content h1,.detail-content h2,.project-card h2,.work-intro h1{font-family:Consolas,monospace}

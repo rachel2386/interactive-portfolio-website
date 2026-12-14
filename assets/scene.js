@@ -26,10 +26,11 @@ const SUNRISE_END = .62;
 const CLIMB_START = .78;
 const BIRD_TAKEOFF = 1.35;
 const BEAST_START = BIRD_TAKEOFF + .54;
+const OFFSCREEN_STOMP = 1.05;
 const FIRST_FOOTFALL = 3.08;
 const STEP_SECONDS = .98*3;
-const STEP_COUNT = 4;
-const ENCOUNTER_SECONDS = FIRST_FOOTFALL + STEP_SECONDS*(STEP_COUNT+.9);
+const STEP_COUNT = 5; // The fifth impact carries the beast off-screen.
+const ENCOUNTER_SECONDS = FIRST_FOOTFALL + STEP_SECONDS*(STEP_COUNT-.1);
 const FOOTPRINT = {x:.62,y:.61};
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let active = true;
@@ -1507,7 +1508,16 @@ function advance(dt,now) {
     W.dist+=W.speed*dt;
   }
   if (W.encounter && !W.encounter.revealed) {
+    const previous=W.encounter.elapsed;
     W.encounter.elapsed+=dt;
+    const elapsed=W.encounter.elapsed;
+    if(previous<OFFSCREEN_STOMP&&elapsed>=OFFSCREEN_STOMP)window.dispatchEvent(new CustomEvent('behemoth-offscreen-stomp'));
+    if(previous<BIRD_TAKEOFF&&elapsed>=BIRD_TAKEOFF)window.dispatchEvent(new CustomEvent('behemoth-birds-fly'));
+    if(previous<BEAST_START&&elapsed>=BEAST_START)window.dispatchEvent(new CustomEvent('behemoth-intro'));
+    for(let index=0;index<STEP_COUNT;index++){
+      const footfallTime=FIRST_FOOTFALL+index*STEP_SECONDS;
+      if(previous<footfallTime&&elapsed>=footfallTime)window.dispatchEvent(new CustomEvent('behemoth-footfall',{detail:{index}}));
+    }
     if (W.encounter.elapsed>=ENCOUNTER_SECONDS) reveal();
   }
 }
@@ -1779,6 +1789,7 @@ function renderFlight(progress) {
 function finishTravel() {
   if (!W.travel) return;
   W.encounter=W.travel.to==='behemoth'?{elapsed:0,revealed:false}:null;
+  if(W.encounter)window.dispatchEvent(new CustomEvent('behemoth-encounter-start'));
   W.name=W.travel.to;
   W.travel=null;
   W.progress=1;
@@ -1886,6 +1897,7 @@ window.portfolioScene={
     W.progress=0;
     setSky(false);
     const to=normalize(name);
+    if(to==='behemoth')window.dispatchEvent(new CustomEvent('behemoth-approach-start'));
     if (paused || duration<=0) {
       W.name=to;
       W.progress=1;

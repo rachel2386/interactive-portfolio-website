@@ -22,7 +22,7 @@
   <main id="main" tabindex="-1">
     <section id="journey" aria-label="Interactive portfolio journey">
       <div class="scene-wrap"><canvas id="road-scene" width="1280" height="720" aria-hidden="true"></canvas><div class="scene-shade"></div></div>
-      <div class="journey-top"><span><i class="live-dot"></i> A JOURNEY THROUGH PLAY</span><button id="motion" aria-pressed="false" aria-label="Pause scenery animation">Ⅱ <span>Pause scenery</span></button></div>
+      <div class="journey-top"><span><i class="live-dot"></i> A JOURNEY THROUGH PLAY</span><button id="audio-toggle" aria-pressed="false" aria-label="Mute audio">Sound on</button><button id="motion" aria-pressed="false" aria-label="Pause scenery animation">Ⅱ <span>Pause scenery</span></button></div>
       <div id="journey-content"></div>
       <section id="route-signpost" aria-label="Roadside directions" hidden></section>
       <canvas id="car-scene" aria-hidden="true"></canvas>
@@ -54,6 +54,7 @@
   <dialog id="project-dialog" aria-labelledby="detail-title"><div class="detail-top"><span>PROJECT FIELD NOTES</span><button id="close-detail" aria-label="Close project details">Close <span>×</span></button></div><div id="detail-body"></div></dialog>
   <script src="assets/hotpot.js"></script>
   <script src="assets/scene.js"></script>
+  <script src="assets/audio.js"></script>
   <script src="assets/caught-room.js"></script>
   <script src="assets/stations.js"></script>
   <script src="assets/ink.js"></script>
