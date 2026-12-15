@@ -134,9 +134,9 @@ const places={
 };
 const dialog=$('#project-dialog');
 const getProject=id=>projects.find(p=>p.id===id)||experimentDetails[id];
-const exteriorAmbiences={hotpot:'AMB_EXT_Winter_01',nothing:'AMB_EXT_Neighborhood_01',behemoth:'AMB_EXT_Swamp_01',experiments:'AMB_EXT_Junkyard_01'};
-const interiorAmbiences={hotpot:'AMB_INT_Winter_01',nothing:'AMB_INT_Neighborhood_01'};
-function exteriorAmbience(id){return exteriorAmbiences[id]||'AMB_EXT_Winter_01';}
+const exteriorAmbiences={hotpot:'AMB_EXT_Bed_Winter_01',nothing:'AMB_EXT_Bed_Neighborhood_01',behemoth:'AMB_EXT_Bed_Swamp_01',experiments:'AMB_EXT_Bed_Junkyard_01'};
+const interiorAmbiences={hotpot:'AMB_INT_Bed_Winter_01',nothing:'AMB_INT_Bed_Neighborhood_01'};
+function exteriorAmbience(id){return exteriorAmbiences[id]||'AMB_EXT_Bed_Winter_01';}
 function interiorAmbience(id){return interiorAmbiences[id]||exteriorAmbience(id);}
 function randomTravelMusic(){return ['MUS_Travel_01','MUS_Travel_02','MUS_Travel_03'][Math.floor(Math.random()*3)];}
 function hideDirections(){const sign=$('#route-signpost');sign.hidden=true;sign.innerHTML='';delete sign.dataset.stateKey;sign.classList.remove('yard-directions','kitchen-directions','swamp-directions','house-directions','stop-complete','is-folded');if(sign.parentElement!==$('#journey'))$('#journey').insertBefore(sign,$('#car-scene'));}
@@ -187,7 +187,7 @@ function showDirections(){
   sign.hidden=false;return;
  }
  turnPair=getTurnPair();const final=visited.size===projects.length;
- if(final)window.portfolioAudio?.preload?.(['MUS_Outro_01','AMB_EXT_Outro_01']);
+ if(final)window.portfolioAudio?.preload?.(['MUS_Outro_01','AMB_EXT_Bed_Outro_01']);
  if(!final&&!turnPair.length)return;
  const options=final?[{id:'sky',short:'Sky Road',route:'Up the mountain. Beyond the horizon.'}]:turnPair;
  sign.classList.toggle('one-way',options.length===1);sign.classList.toggle('sky-sign',final);
@@ -225,12 +225,12 @@ async function revealKeepsake(p){
  if(visited.has(p.id))return;
  if(keepsakeReveal)return keepsakeReveal.promise;
  window.portfolioAudio?.preload?.('SFX_Achievement_Whoosh_01');
- window.portfolioAudio?.preload?.('MUS_Clue_Sting_01');
+ window.portfolioAudio?.preload?.('MUS_Clue_Sting_03');
  hideDirections();
  const layer=document.createElement('div');layer.className='keepsake-reveal';
  layer.innerHTML=`<div class="keepsake-announcement" role="status"><small>NEW KEEPSAKE UNLOCKED</small><strong>${p.id==='behemoth'?'An antlered reminder':p.souvenir}</strong><p>Something to carry from here.</p></div><div class="keepsake-flight" aria-hidden="true">${icon(p.icon)}</div><button class="keepsake-continue">Continue →</button>`;
  document.body.append(layer);
- window.portfolioAudio?.play('MUS_Clue_Sting_01',{bus:'music',volume:.42});
+ window.portfolioAudio?.play('MUS_Clue_Sting_03',{bus:'music',volume:.42});
  const token={canceled:false,animations:[],cancel(){this.canceled=true;this.animations.forEach(a=>a.cancel());layer.remove();}};
  keepsakeReveal=token;
  token.promise=(async()=>{
@@ -305,13 +305,15 @@ function stowGuide(){
 }
 function welcome(){
  const returningFromFinale=skyCommitted||screen==='gallery'||screen==='flying';
+ window.portfolioAudio?.setWinterAltitude(false);
+ window.portfolioAudio?.setWinterTrainEnabled(false);
  if(welcomeAmbienceTimer)window.clearTimeout(welcomeAmbienceTimer);
  welcomeAmbienceTimer=0;
  envelopeCluePlayed=false;
  const guide=$('#work-view');guide.remove();guide.hidden=true;
  window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.stopCar();
- if(returningFromFinale){window.portfolioAudio?.setAmbience(null,.8);welcomeAmbienceTimer=window.setTimeout(()=>{welcomeAmbienceTimer=0;if(screen==='welcome')window.portfolioAudio?.setAmbience('AMB_EXT_Winter_01',.8);},800);}
- else window.portfolioAudio?.setAmbience('AMB_EXT_Winter_01');
+ if(returningFromFinale){window.portfolioAudio?.setAmbience(null,.8);welcomeAmbienceTimer=window.setTimeout(()=>{welcomeAmbienceTimer=0;if(screen==='welcome')window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Winter_01',.8);},800);}
+ else window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Winter_01');
  cancelTravel();visited.clear();itinerary=[];skyCommitted=false;junctionOffset=0;departureId=null;hasKey=false;scene.reset?.();$('#journey').dataset.station='';screen='welcome';current=null;scene.sky(false);scene.scene('park');scene.stop();moveRouteCar(null);
  $('#journey').classList.add('at-glovebox');
  setCabin(false);
@@ -381,7 +383,7 @@ function travel(id,direction){
 const travelLines={hotpot:'The city lights come on. Somewhere above the traffic, a single kitchen window is warm.',nothing:'The towers give way to front lawns. A pink house. A forgotten wallet. What could possibly go wrong?',behemoth:'The road disappears into reeds. Fog rolls over the windshield. Something is moving out there.',experiments:'Past the last house, the road turns to gravel. Someone’s discarded idea might be your next discovery.'};
 function arrive(id,illustrated=false,skipDrive=false){
  if(skyCommitted)return;
- window.portfolioAudio?.arriveCar({finalize:true,skipDrive});if(skipDrive)window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.setAmbience(exteriorAmbience(id),1.6);
+ window.portfolioAudio?.arriveCar({finalize:true,skipDrive});if(skipDrive)window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.setAmbience(exteriorAmbience(id),1.6);window.portfolioAudio?.setWinterTrainEnabled(id==='hotpot');
  cancelTravel(illustrated);const p=getProject(id);if(!p)return;screen='station';current=id;$('#journey').dataset.station=id;scene.arrive?.(p.scene);scene.stop();
  $('#drive-note').hidden=true;$('#toast').classList.remove('show');radio('PARKED','ENGINE OFF');moveRouteCar(id);$('#route-bar').dataset.turn='';
  window.portfolioStations.mount(id,$('#journey-content'),{onDetails:key=>openProject(key||id),onNext:showRoutes,onMessage:()=>{},onDiscover:()=>revealKeepsake(p),onPopupChange:open=>{if(open){if(id==='experiments')directionsFolded=true;hideDirections();}else showDirections();},motion});
@@ -391,7 +393,7 @@ function gallery(){
  if(skyCommitted||visited.size!==projects.length)return;
  if(returnToCar(gallery))return;
  skyCommitted=true;itinerary.push('sky');
- window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience('AMB_EXT_Outro_01',1.2);window.portfolioAudio?.play('MUS_Outro_01',{bus:'music',volume:.42});
+ window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Outro_01',1.2);window.portfolioAudio?.play('MUS_Outro_01',{bus:'music',volume:.42});
  $('#journey').dataset.station='';radio('CLIMBING','THE SKY ROAD');
  if(mode!=='journey')setMode('journey');setCabin(true);cancelTravel();screen='flying';$('#journey').classList.add('flying');$('#drive-note').hidden=true;renderProgress();moveRouteCar('sky',motion?22000:0);
  scene.fly?.(motion?22000:0);
@@ -464,7 +466,11 @@ document.addEventListener('portfolio-yard-ready',()=>showDirections());
 document.addEventListener('portfolio-on-foot',event=>{
  if(screen==='station')setCabin(false);
  window.portfolioAudio?.stopCar();
- window.portfolioAudio?.setAmbience(event.detail?.inside?interiorAmbience(current):exteriorAmbience(current),1.3);
+ const altitudeExterior=event.detail?.altitude&&current==='hotpot'&&!event.detail?.inside;
+ window.portfolioAudio?.setWinterTrainEnabled(Boolean(altitudeExterior));
+ window.portfolioAudio?.setWinterAltitude(Boolean(altitudeExterior),1.3);
+ const ambience=event.detail?.inside?interiorAmbience(current):exteriorAmbience(current);
+ window.portfolioAudio?.setAmbience(ambience,1.3);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='welcome'&&!dialog.open&&mode==='journey')revealInvitation();});
 updateClock();setInterval(updateClock,1000);welcome();syncMotion();

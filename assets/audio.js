@@ -5,15 +5,23 @@
 
   const root = 'assets/audio/';
   const files = {
-    AMB_EXT_Junkyard_01: 'ambience/AMB_EXT_Junkyard_01.wav',
-    AMB_EXT_Neighborhood_01: 'ambience/AMB_EXT_Neighborhood_01.wav',
-    AMB_EXT_Outro_01: 'ambience/AMB_EXT_Outro_01.wav',
-    AMB_EXT_Swamp_01: 'ambience/AMB_EXT_Swamp_01.wav',
-    AMB_EXT_Winter_01: 'ambience/AMB_EXT_Winter_01.wav',
-    AMB_INT_Neighborhood_01: 'ambience/AMB_INT_Neighborhood_01.wav',
-    AMB_INT_Winter_01: 'ambience/AMB_INT_Winter_01.wav',
+    AMB_EXT_Bed_Junkyard_01: 'ambience/AMB_EXT_Bed_Junkyard_01.wav',
+    AMB_EXT_Bed_Neighborhood_01: 'ambience/AMB_EXT_Bed_Neighborhood_01.wav',
+    AMB_EXT_Bed_Outro_01: 'ambience/AMB_EXT_Bed_Outro_01.wav',
+    AMB_EXT_Bed_Swamp_01: 'ambience/AMB_EXT_Bed_Swamp_01.wav',
+    AMB_EXT_Bed_Winter_01: 'ambience/AMB_EXT_Bed_Winter_01.wav',
+    AMB_EXT_Bed_Winter_Altitude_01: 'ambience/AMB_EXT_Bed_Winter_Altitude_01.wav',
+    AMB_EXT_PS_Train_PassBy_01: 'ambience/AMB_EXT_PS_Train_PassBy_01.wav',
+    AMB_EXT_PS_Train_PassBy_02: 'ambience/AMB_EXT_PS_Train_PassBy_02.wav',
+    AMB_EXT_PS_Train_PassBy_03: 'ambience/AMB_EXT_PS_Train_PassBy_03.wav',
+    AMB_EXT_PS_Train_PassBy_04: 'ambience/AMB_EXT_PS_Train_PassBy_04.wav',
+    AMB_EXT_PS_Train_PassBy_05: 'ambience/AMB_EXT_PS_Train_PassBy_05.wav',
+    AMB_EXT_PS_Train_PassBy_06: 'ambience/AMB_EXT_PS_Train_PassBy_06.wav',
+    AMB_INT_Bed_Neighborhood_01: 'ambience/AMB_INT_Bed_Neighborhood_01.wav',
+    AMB_INT_Bed_Winter_01: 'ambience/AMB_INT_Bed_Winter_01.wav',
     MUS_Clue_Sting_01: 'music/MUS_Clue_Sting_01.wav',
     MUS_Clue_Sting_02: 'music/MUS_Clue_Sting_02.wav',
+    MUS_Clue_Sting_03: 'music/MUS_Clue_Sting_03.wav',
     MUS_Outro_01: 'music/MUS_Outro_01.wav',
     MUS_Travel_01: 'music/MUS_Travel_01.wav',
     MUS_Travel_02: 'music/MUS_Travel_02.wav',
@@ -74,7 +82,11 @@
   let context;
   let master;
   let muted = false;
-  let desiredAmbience = 'AMB_EXT_Winter_01';
+  let desiredAmbience = 'AMB_EXT_Bed_Winter_01';
+  let winterAltitudeEnabled = false;
+  let winterTrainEnabled = false;
+  let winterTrainTimer = 0;
+  let winterTrainScheduleToken = 0;
   let engineState = 'off';
   let decelerationSource = null;
   let decelerationFinalizeTimer = 0;
@@ -89,6 +101,12 @@
   const voices = new Map();
   const loopRequests = new Map();
   const loopBuffers = new WeakMap();
+  const winterExteriorBeds = new Set([
+    'AMB_EXT_Bed_Winter_01',
+    'AMB_EXT_Bed_Winter_Altitude_01'
+  ]);
+  // Adjust these bounds to tune how often a train passes in the winter exterior.
+  const winterTrainTiming = { minIntervalSeconds: 15, maxIntervalSeconds: 50, volume: 0.4 };
 
   function getContext() {
     if (context) return context;
@@ -114,6 +132,10 @@
     if (desiredAmbience && !muted && !loops.has('ambience')) {
       startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 0.24, fade: 1.8 });
     }
+    if (winterAltitudeEnabled && !muted && !loops.has('winter-altitude')) {
+      startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade: 1.3 });
+    }
+    syncWinterTrainSchedule();
   }
 
   function choose(name) {
@@ -304,9 +326,53 @@
 
   function setAmbience(name, fade = 1.4) {
     desiredAmbience = name || null;
+    if (!name || !winterExteriorBeds.has(name)) setWinterTrainEnabled(false);
+    if (!name || !winterExteriorBeds.has(name)) setWinterAltitude(false, fade);
     if (!name) { stopLoop('ambience', fade); return; }
     if (context?.state === 'running') startLoop('ambience', name, { bus: 'ambience', volume: 0.24, fade });
+    syncWinterTrainSchedule();
   }
+
+  function syncWinterTrainSchedule() {
+    const shouldRun = winterTrainEnabled && !muted && !document.hidden && winterExteriorBeds.has(desiredAmbience);
+    if (!shouldRun) {
+      winterTrainScheduleToken += 1;
+      if (winterTrainTimer) window.clearTimeout(winterTrainTimer);
+      winterTrainTimer = 0;
+      return;
+    }
+    if (winterTrainTimer) return;
+
+    const token = winterTrainScheduleToken;
+    const { minIntervalSeconds, maxIntervalSeconds } = winterTrainTiming;
+    const delaySeconds = minIntervalSeconds + Math.random() * (maxIntervalSeconds - minIntervalSeconds);
+    winterTrainTimer = window.setTimeout(() => {
+      winterTrainTimer = 0;
+      if (token !== winterTrainScheduleToken) return;
+      if (!winterTrainEnabled || muted || document.hidden || !winterExteriorBeds.has(desiredAmbience)) return;
+      play(randomSfx('AMB_EXT_PS_Train_PassBy_', 6), { bus: 'ambience', volume: winterTrainTiming.volume });
+      syncWinterTrainSchedule();
+    }, delaySeconds * 1000);
+  }
+
+  function setWinterTrainEnabled(enabled) {
+    winterTrainEnabled = Boolean(enabled);
+    if (winterTrainEnabled) preload(randomSfx('AMB_EXT_PS_Train_PassBy_', 6));
+    syncWinterTrainSchedule();
+  }
+
+  function setWinterAltitude(enabled, fade = 1.3) {
+    winterAltitudeEnabled = Boolean(enabled);
+    if (winterAltitudeEnabled) {
+      if (context?.state === 'running') {
+        startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade });
+      }
+    } else {
+      stopLoop('winter-altitude', fade);
+    }
+  }
+
+  document.addEventListener('visibilitychange', syncWinterTrainSchedule);
 
   function startCar() {
     cancelCarStopCue();
@@ -405,9 +471,11 @@
     }
     if (!muted && ctx?.state === 'running') {
       if (desiredAmbience && !loops.has('ambience')) startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 0.24, fade: 1.1 });
+      if (winterAltitudeEnabled && !loops.has('winter-altitude')) startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade: 1.3 });
       if (engineState === 'idle' && !loops.has('engine-idle')) startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 0.22, fade: 0.8 });
       if (engineState === 'driving' && !loops.has('engine-drive')) startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 0.23, fade: 0.8, rate: 0.95 });
     }
+    syncWinterTrainSchedule();
   }
   function updateDriveRate(timestamp = performance.now()) {
     if (engineState !== 'driving' || !context) return;
@@ -519,6 +587,8 @@
     startLoop,
     stopLoop,
     setAmbience,
+    setWinterAltitude,
+    setWinterTrainEnabled,
     startCar,
     departCar,
     arriveCar,

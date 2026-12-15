@@ -106,6 +106,7 @@
       approach.disabled=true;
       animate(approach,[{opacity:1},{opacity:0}],{duration:180,easing:'ease-out'},()=>{
         approach.hidden=true;exterior.hidden=false;
+        root.dispatchEvent(new CustomEvent('portfolio-on-foot',{bubbles:true,detail:{altitude:true}}));
         animate(exterior,[{opacity:0,scale:'1.035'},{opacity:1,scale:'1'}],{duration:380,easing:'ease-out'},()=>{});
         if(event.detail===0)entrance.focus({preventScroll:true});
       });
