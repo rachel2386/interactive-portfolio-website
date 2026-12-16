@@ -1817,7 +1817,14 @@ function frame(now) {
   if (active && fitCanvas(cv)) {
     if (!paused) advance(dt,now);
     g=context;
-    if (flight && now-flight.start>=flight.duration) setSky(true);
+    if (flight) {
+      const flightProgress=clamp((now-flight.start)/flight.duration);
+      if (!flight.ascendPlayed && flightProgress>=CLIMB_START) {
+        flight.ascendPlayed=true;
+        window.dispatchEvent(new CustomEvent('sky-car-ascend'));
+      }
+      if (now-flight.start>=flight.duration) setSky(true);
+    }
     if (sky) renderHighSky();
     else if (flight) {
       renderFlight(clamp((now-flight.start)/flight.duration));
@@ -1882,7 +1889,7 @@ window.portfolioScene={
       return;
     }
     sky=false;
-    flight={start:performance.now(),duration};
+    flight={start:performance.now(),duration,ascendPlayed:false};
   },
   depart(){
     W.travel=null;

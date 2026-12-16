@@ -149,7 +149,7 @@
           delete choice.dataset.cooking;
           choice.classList.add('ingredient-added');
           inBroth.classList.add('in-broth');
-          window.portfolioAudio?.play(window.portfolioAudio.randomSfx('SFX_Ingredient_Added_',3),{volume:.7});
+          window.portfolioAudio?.play(window.portfolioAudio.randomSfx('SFX_Ingredient_Added_',3),{volume:1});
           pot.dataset.sim = ++cooked;
           choice.querySelector('.ingredient-label').textContent='✓ Added';
           instruction.textContent=cooked===3?'Dinner is ready.':`${cooked} / 3 ingredients added`;
@@ -736,7 +736,9 @@
     });
     return {
       pause() { if (pullTimer) finishPull(); },
-      destroy() { clearTimeout(pullTimer); }
+      destroy() {
+        clearTimeout(pullTimer);
+      }
     };
   }
 
@@ -841,7 +843,7 @@
       element.hidden = true;
       anchor = null;
       projectId = null;
-      if (wasDialogue) window.portfolioAudio?.play('SFX_Character_Dialogue_Close_01', { volume: 0.65 });
+      if (wasDialogue) window.portfolioAudio?.play('SFX_Character_Dialogue_Close_01', { volume: 1 });
       if (restoreFocus) formerAnchor?.focus({ preventScroll: true });
       if (wasOpen) options.onPopupChange?.(false);
       onClose?.();

@@ -40,6 +40,7 @@
     SFX_Birds_Fly_01: 'sfx/SFX_Birds_Fly_01.wav',
     SFX_Button_Click_01: 'sfx/SFX_Button_Click_01.wav',
     SFX_Car_Accelerate_01: 'sfx/SFX_Car_Accelerate_01.wav',
+    SFX_Car_Ascend_01: 'sfx/SFX_Car_Ascend_01.wav',
     SFX_Car_Decelerate_01: 'sfx/SFX_Car_Decelerate_01.wav',
     SFX_Car_Drive_Loop_01: 'sfx/SFX_Car_Drive_Loop_01.wav',
     SFX_Car_Idle_Loop_01: 'sfx/SFX_Car_Idle_Loop_01.wav',
@@ -66,6 +67,8 @@
     SFX_Keys_Hover_01: 'sfx/SFX_Keys_Hover_01.wav',
     SFX_Keys_Select_01: 'sfx/SFX_Keys_Select_01.wav',
     SFX_Pouch_Close_01: 'sfx/SFX_Pouch_Close_01.wav',
+    SFX_Pouch_Achievement_Hover_01: 'sfx/SFX_Pouch_Achievement_Hover_01.wav',
+    SFX_Pouch_Achievement_Select_01: 'sfx/SFX_Pouch_Achievement_Select_01.wav',
     SFX_Project_Appear_01: 'sfx/SFX_Project_Appear_01.wav',
     SFX_Signpost_Appear_01: 'sfx/SFX_Signpost_Appear_01.wav',
     SFX_Signpost_Destination_Hover_01: 'sfx/SFX_Signpost_Destination_Hover_01.wav',
@@ -106,7 +109,7 @@
     'AMB_EXT_Bed_Winter_Altitude_01'
   ]);
   // Adjust these bounds to tune how often a train passes in the winter exterior.
-  const winterTrainTiming = { minIntervalSeconds: 15, maxIntervalSeconds: 50, volume: 0.4 };
+  const winterTrainTiming = { minIntervalSeconds: 15, maxIntervalSeconds: 50, volume: 1 };
 
   function getContext() {
     if (context) return context;
@@ -130,10 +133,10 @@
     if (!ctx) return;
     if (ctx.state !== 'running') await ctx.resume();
     if (desiredAmbience && !muted && !loops.has('ambience')) {
-      startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 0.24, fade: 1.8 });
+      startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 1, fade: 1.8 });
     }
     if (winterAltitudeEnabled && !muted && !loops.has('winter-altitude')) {
-      startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade: 1.3 });
+      startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 1, fade: 1.3 });
     }
     syncWinterTrainSchedule();
   }
@@ -310,7 +313,7 @@
     source.loop = true;
     source.playbackRate.value = options.rate ?? 1;
     const fadeIn = options.fadeIn ?? options.fade ?? 1.1;
-    const volume = options.volume ?? 0.3;
+    const volume = options.volume ?? 1;
     gain.gain.setValueAtTime(fadeIn > 0 ? 0 : volume, ctx.currentTime);
     if (fadeIn > 0) gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + fadeIn);
     source.connect(gain);
@@ -318,7 +321,7 @@
     source.start();
     loops.set(channel, {
       name: selected, source, gain,
-      targetVolume: options.volume ?? 0.3,
+      targetVolume: options.volume ?? 1,
       startedAt: ctx.currentTime,
       fadeIn
     });
@@ -329,7 +332,7 @@
     if (!name || !winterExteriorBeds.has(name)) setWinterTrainEnabled(false);
     if (!name || !winterExteriorBeds.has(name)) setWinterAltitude(false, fade);
     if (!name) { stopLoop('ambience', fade); return; }
-    if (context?.state === 'running') startLoop('ambience', name, { bus: 'ambience', volume: 0.24, fade });
+    if (context?.state === 'running') startLoop('ambience', name, { bus: 'ambience', volume: 1, fade });
     syncWinterTrainSchedule();
   }
 
@@ -365,7 +368,7 @@
     winterAltitudeEnabled = Boolean(enabled);
     if (winterAltitudeEnabled) {
       if (context?.state === 'running') {
-        startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade });
+        startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 1, fade });
       }
     } else {
       stopLoop('winter-altitude', fade);
@@ -378,8 +381,8 @@
     cancelCarStopCue();
     if (engineState !== 'off') return;
     engineState = 'idle';
-    play('SFX_Car_Start_01', { volume: 0.55 });
-    startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 0.22, fade: 0.8 });
+    play('SFX_Car_Start_01', { volume: 1 });
+    startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8 });
   }
 
   function departCar() {
@@ -387,21 +390,21 @@
     preload(['SFX_Car_Decelerate_01', 'SFX_Car_Stop_01']);
     if (engineState === 'off') {
       engineState = 'idle';
-      play('SFX_Car_Start_01', { volume: 0.48 });
+      play('SFX_Car_Start_01', { volume: 1 });
     }
     engineState = 'driving';
     const token = ++accelerationToken;
-    play('SFX_Car_Accelerate_01', { volume: 0.45 }).then(source => {
+    play('SFX_Car_Accelerate_01', { volume: 1 }).then(source => {
       if (!source) return;
       if (token !== accelerationToken || engineState !== 'driving') fadeVoice(source, 0.05);
       else accelerationSource = source;
     });
-    startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 0.23, fade: 0.8, rate: 0.95 });
+    startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8, rate: 0.95 });
     stopLoop('engine-idle', 0.25);
     window.requestAnimationFrame(updateDriveRate);
   }
 
-  function arriveCar({ finalize = false, skipDrive = false } = {}) {
+  function arriveCar({ finalize = false, skipDrive = false, playStopSound = true } = {}) {
     if (skipDrive) {
       accelerationToken += 1;
       if (accelerationSource) fadeVoice(accelerationSource, 0.05);
@@ -409,38 +412,38 @@
     }
     if (engineState === 'off') {
       if (finalize && decelerationSource) {
-        finishDeceleration(decelerationSource);
+        finishDeceleration(decelerationSource, playStopSound);
       }
       return;
     }
     cancelCarStopCue();
     const stopCueToken = carStopCueToken;
-    play('SFX_Car_Decelerate_01', { volume: 0.5 }).then(source => {
+    play('SFX_Car_Decelerate_01', { volume: 1 }).then(source => {
       if (!source || stopCueToken !== carStopCueToken) return;
       decelerationSource = source;
       const decelerationDuration = source.buffer.duration / source.playbackRate.value;
       carStopCueTimer = window.setTimeout(() => {
         carStopCueTimer = 0;
-        if (stopCueToken === carStopCueToken && engineState === 'off') {
-          play('SFX_Car_Stop_01', { volume: 0.4 });
+        if (playStopSound && stopCueToken === carStopCueToken && engineState === 'off') {
+          play('SFX_Car_Stop_01', { volume: 1 });
           decelerationSource = null;
         }
       }, Math.max(0, decelerationDuration - 2.5) * 1000);
-      if (finalize) finishDeceleration(source);
+      if (finalize) finishDeceleration(source, playStopSound);
     });
     engineState = 'off';
-    stopLoop('engine-drive', 0.25);
+    stopLoop('engine-drive', 0.6);
     stopLoop('engine-idle', 0.2);
   }
 
-  function finishDeceleration(source) {
+  function finishDeceleration(source, playStopSound = true) {
     if (!source || decelerationFinalizeTimer) return;
     cancelCarStopCue();
     decelerationFinalizeTimer = window.setTimeout(() => {
       decelerationFinalizeTimer = 0;
       fadeVoice(source, 0.25);
       if (decelerationSource === source) decelerationSource = null;
-      play('SFX_Car_Stop_01', { volume: 0.4 });
+      if (playStopSound) play('SFX_Car_Stop_01', { volume: 1 });
     }, 250);
   }
 
@@ -448,9 +451,9 @@
     if (engineState === 'off') return;
     cancelCarStopCue();
     engineState = 'off';
-    play('SFX_Car_Stop_01', { volume: 0.4 });
+    play('SFX_Car_Stop_01', { volume: 1 });
     stopLoop('engine-idle', 0.25);
-    stopLoop('engine-drive', 0.25);
+    stopLoop('engine-drive', 0.6);
   }
 
   function setMuted(value) {
@@ -470,10 +473,10 @@
       button.textContent = muted ? 'Sound off' : 'Sound on';
     }
     if (!muted && ctx?.state === 'running') {
-      if (desiredAmbience && !loops.has('ambience')) startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 0.24, fade: 1.1 });
-      if (winterAltitudeEnabled && !loops.has('winter-altitude')) startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 0.24, fade: 1.3 });
-      if (engineState === 'idle' && !loops.has('engine-idle')) startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 0.22, fade: 0.8 });
-      if (engineState === 'driving' && !loops.has('engine-drive')) startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 0.23, fade: 0.8, rate: 0.95 });
+      if (desiredAmbience && !loops.has('ambience')) startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 1, fade: 1.1 });
+      if (winterAltitudeEnabled && !loops.has('winter-altitude')) startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 1, fade: 1.3 });
+      if (engineState === 'idle' && !loops.has('engine-idle')) startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8 });
+      if (engineState === 'driving' && !loops.has('engine-drive')) startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8, rate: 0.95 });
     }
     syncWinterTrainSchedule();
   }
@@ -494,6 +497,7 @@
   }
 
   const hoverRules = [
+    ['.souvenir', 'SFX_Pouch_Achievement_Hover_01'],
     ['#open-letter, #fold-letter', 'SFX_Envelope_Hover_01'],
     ['#start-drive', 'SFX_Keys_Hover_01'],
     ['#back-road, .house-approach', 'SFX_TravelGuide_Hover_01'],
@@ -519,6 +523,7 @@
 
   function clickSound(target) {
     if (target.closest('#close-guide')) return null;
+    if (target.closest('.souvenir')) return 'SFX_Pouch_Achievement_Select_01';
     if (target.closest('.station-popover.station-dialogue-popup [data-preview-close]')) {
       return null;
     }
@@ -549,19 +554,20 @@
     if (target.id === 'audio-toggle') return;
     if (target.matches('[data-ingredient]') && (target.disabled || !isVisible(target))) return;
     for (const [selector, sound] of hoverRules) {
-      if (target.matches(selector)) { play(sound, { volume: 0.45 }); return; }
+      if (target.matches(selector)) { play(sound, { volume: 1 }); return; }
     }
   });
   document.addEventListener('click', event => {
     const target = event.target.closest?.('button, a');
     if (!target || target.id === 'audio-toggle') return;
     const sound = clickSound(target);
-    if (sound) play(sound, { volume: 0.65 });
+    if (sound) play(sound, { volume: 1 });
   });
 
-  window.addEventListener('behemoth-birds-fly', () => play('SFX_Birds_Fly_01', { volume: 0.65 }));
-  window.addEventListener('behemoth-intro', () => play('SFX_Behemoth_VOX_Intro_01', { volume: 0.62 }));
-  window.addEventListener('behemoth-offscreen-stomp', () => play('SFX_Behemoth_Stomp_01', { volume: 0.82 }));
+  window.addEventListener('behemoth-birds-fly', () => play('SFX_Birds_Fly_01', { volume: 1 }));
+  window.addEventListener('sky-car-ascend', () => play('SFX_Car_Ascend_01', { volume: 1 }));
+  window.addEventListener('behemoth-intro', () => play('SFX_Behemoth_VOX_Intro_01', { volume: 1 }));
+  window.addEventListener('behemoth-offscreen-stomp', () => play('SFX_Behemoth_Stomp_01', { volume: 1 }));
   window.addEventListener('behemoth-approach-start', () => {
     // Fetch and decode these well before their animation cues fire.
     ['SFX_Birds_Fly_01', 'SFX_Behemoth_VOX_Intro_01', ...randomSfx('SFX_Behemoth_Stomp_', 5)].forEach(load);
@@ -571,7 +577,7 @@
     // Stomp 01 is reserved for the opening off-screen impact. Continue in
     // order for the visible falls, wrapping only after all five files play.
     const index = ((event.detail?.index ?? 0) + 1) % variants.length;
-    play(variants[index], { volume: 0.82, rate: 0.96 + Math.random() * 0.08 });
+    play(variants[index], { volume: 1, rate: 0.96 + Math.random() * 0.08 });
   });
 
   let savedMute = false;
