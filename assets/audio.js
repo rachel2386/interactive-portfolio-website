@@ -70,6 +70,8 @@
     SFX_Keys_Hover_01: 'sfx/SFX_Keys_Hover_01.wav',
     SFX_Keys_Select_01: 'sfx/SFX_Keys_Select_01.wav',
     SFX_Lampost_Flicker_01: 'sfx/SFX_Lampost_Flicker_01.wav',
+    SFX_Lampost_Flicker_02: 'sfx/SFX_Lampost_Flicker_02.wav',
+    SFX_Lampost_Flicker_03: 'sfx/SFX_Lampost_Flicker_03.wav',
     SFX_Pouch_Close_01: 'sfx/SFX_Pouch_Close_01.wav',
     SFX_Pouch_Achievement_Hover_01: 'sfx/SFX_Pouch_Achievement_Hover_01.wav',
     SFX_Pouch_Achievement_Select_01: 'sfx/SFX_Pouch_Achievement_Select_01.wav',
@@ -240,7 +242,7 @@
     const volume = options.volume ?? 1;
     const now = ctx.currentTime;
     const duration = buffer.duration / rate;
-    const attack = Math.min(options.fadeIn ?? 0.005, duration * 0.25);
+    const attack = Math.min(options.fadeIn ?? 0.005, duration);
     const release = Math.min(options.fadeOut ?? 0.015, duration * 0.25);
     source.playbackRate.value = rate;
     gain.gain.setValueAtTime(0, now);
@@ -407,7 +409,10 @@
   document.addEventListener('visibilitychange', syncWinterTrainSchedule);
 
   window.addEventListener('junkyard-lamp-flicker', () => {
-    play('SFX_Lampost_Flicker_01', { volume: 1, rate: 0.94 + Math.random() * 0.12 });
+    play(randomSfx('SFX_Lampost_Flicker_', 3), {
+      volume: 0.4 + Math.random() * 0.6,
+      rate: 0.94 + Math.random() * 0.12
+    });
   });
 
   function startCar() {
@@ -531,7 +536,7 @@
 
   const hoverRules = [
     ['.souvenir', 'SFX_Pouch_Achievement_Hover_01'],
-    ['#open-letter, #fold-letter', 'SFX_Envelope_Hover_01'],
+    ['#open-letter', 'SFX_Envelope_Hover_01'],
     ['#start-drive', 'SFX_Keys_Hover_01'],
     ['#back-road, .house-approach', 'SFX_TravelGuide_Hover_01'],
     ['.back-to-clouds', 'SFX_TravelGuide_Hover_01'],
@@ -596,7 +601,6 @@
     if (!target || target.id === 'audio-toggle') return;
     if (target.matches('.souvenir')) {
       play('SFX_Pouch_Achievement_Select_01', { volume: 1 });
-      play('SFX_FieldNotes_Open_01', { volume: 1 });
       return;
     }
     const sound = clickSound(target);
@@ -604,7 +608,10 @@
   });
 
   window.addEventListener('behemoth-birds-fly', () => play('SFX_Birds_Fly_01', { volume: 1 }));
-  window.addEventListener('sky-car-ascend', () => play('SFX_Car_Ascend_01', { volume: 1 }));
+  window.addEventListener('sky-car-ascend', () => {
+    arriveCar({ playStopSound: false });
+    play('SFX_Car_Ascend_01', { volume: 1 });
+  });
   window.addEventListener('behemoth-intro', () => play('SFX_Behemoth_VOX_Intro_01', { volume: 1 }));
   window.addEventListener('behemoth-offscreen-stomp', () => play('SFX_Behemoth_Stomp_01', { volume: 1 }));
   window.addEventListener('behemoth-approach-start', () => {

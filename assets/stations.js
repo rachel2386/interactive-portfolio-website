@@ -642,7 +642,11 @@
     let lampFlickerTimers = [];
     lever.hidden = catalog.length <= yardSlots.length;
 
-    window.portfolioAudio?.preload?.('SFX_Lampost_Flicker_01');
+    window.portfolioAudio?.preload?.([
+      'SFX_Lampost_Flicker_01',
+      'SFX_Lampost_Flicker_02',
+      'SFX_Lampost_Flicker_03'
+    ]);
 
     function clearLampFlickerTimers() {
       lampFlickerTimers.forEach(timer => window.clearTimeout(timer));

@@ -1819,7 +1819,8 @@ function frame(now) {
     g=context;
     if (flight) {
       const flightProgress=clamp((now-flight.start)/flight.duration);
-      if (!flight.ascendPlayed && flightProgress>=CLIMB_START) {
+      const ascendCueAt = flight.duration > 0 ? Math.max(0, CLIMB_START - 1000 / flight.duration) : CLIMB_START;
+      if (!flight.ascendPlayed && flightProgress>=ascendCueAt) {
         flight.ascendPlayed=true;
         window.dispatchEvent(new CustomEvent('sky-car-ascend'));
       }
