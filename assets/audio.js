@@ -11,6 +11,7 @@
     AMB_EXT_Bed_Swamp_01: 'ambience/AMB_EXT_Bed_Swamp_01.wav',
     AMB_EXT_Bed_Winter_01: 'ambience/AMB_EXT_Bed_Winter_01.wav',
     AMB_EXT_Bed_Winter_Altitude_01: 'ambience/AMB_EXT_Bed_Winter_Altitude_01.wav',
+    AMB_EXT_Bed_Forest_01: 'ambience/AMB_EXT_Bed_Forest_01.wav',
     AMB_EXT_PS_Train_PassBy_01: 'ambience/AMB_EXT_PS_Train_PassBy_01.wav',
     AMB_EXT_PS_Train_PassBy_02: 'ambience/AMB_EXT_PS_Train_PassBy_02.wav',
     AMB_EXT_PS_Train_PassBy_03: 'ambience/AMB_EXT_PS_Train_PassBy_03.wav',
@@ -57,6 +58,8 @@
     SFX_Experiment_Hover_01: 'sfx/SFX_Experiment_Hover_01.wav',
     SFX_Experiment_Select_01: 'sfx/SFX_Experiment_Select_01.wav',
     SFX_Experiment_Shuffle_01: 'sfx/SFX_Experiment_Shuffle_01.wav',
+    SFX_FieldNotes_Open_01: 'sfx/SFX_FieldNotes_Open_01.wav',
+    SFX_FieldNotes_Close_01: 'sfx/SFX_FieldNotes_Close_01.wav',
     SFX_Ingredient_Added_01: 'sfx/SFX_Ingredient_Added_01.wav',
     SFX_Ingredient_Added_02: 'sfx/SFX_Ingredient_Added_02.wav',
     SFX_Ingredient_Added_03: 'sfx/SFX_Ingredient_Added_03.wav',
@@ -66,6 +69,7 @@
     SFX_Ingredient_Select_03: 'sfx/SFX_Ingredient_Select_03.wav',
     SFX_Keys_Hover_01: 'sfx/SFX_Keys_Hover_01.wav',
     SFX_Keys_Select_01: 'sfx/SFX_Keys_Select_01.wav',
+    SFX_Lampost_Flicker_01: 'sfx/SFX_Lampost_Flicker_01.wav',
     SFX_Pouch_Close_01: 'sfx/SFX_Pouch_Close_01.wav',
     SFX_Pouch_Achievement_Hover_01: 'sfx/SFX_Pouch_Achievement_Hover_01.wav',
     SFX_Pouch_Achievement_Select_01: 'sfx/SFX_Pouch_Achievement_Select_01.wav',
@@ -88,6 +92,7 @@
   let desiredAmbience = 'AMB_EXT_Bed_Winter_01';
   let winterAltitudeEnabled = false;
   let winterTrainEnabled = false;
+  let winterTrainFirstPassPending = false;
   let winterTrainTimer = 0;
   let winterTrainScheduleToken = 0;
   let engineState = 'off';
@@ -109,7 +114,11 @@
     'AMB_EXT_Bed_Winter_Altitude_01'
   ]);
   // Adjust these bounds to tune how often a train passes in the winter exterior.
-  const winterTrainTiming = { minIntervalSeconds: 15, maxIntervalSeconds: 50, volume: 1 };
+  const winterTrainTiming = { firstPassDelaySeconds: 3, minIntervalSeconds: 15, maxIntervalSeconds: 50, volume: 1 };
+
+  function ambienceVolume(name) {
+    return name === 'AMB_EXT_Bed_Forest_01' ? 0.7 : 1;
+  }
 
   function getContext() {
     if (context) return context;
@@ -133,7 +142,7 @@
     if (!ctx) return;
     if (ctx.state !== 'running') await ctx.resume();
     if (desiredAmbience && !muted && !loops.has('ambience')) {
-      startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 1, fade: 1.8 });
+      startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: ambienceVolume(desiredAmbience), fade: 1.8 });
     }
     if (winterAltitudeEnabled && !muted && !loops.has('winter-altitude')) {
       startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 1, fade: 1.3 });
@@ -241,7 +250,7 @@
     source.connect(gain);
     gain.connect(busFor(options.bus || 'sfx'));
     source.start(now);
-    voices.set(source, { gain, bus: options.bus || 'sfx', volume, startedAt: now, fadeIn: attack });
+    voices.set(source, { name: selected, gain, bus: options.bus || 'sfx', volume, startedAt: now, fadeIn: attack });
     source.onended = () => { voices.delete(source); source.disconnect(); gain.disconnect(); };
     return source;
   }
@@ -259,6 +268,12 @@
     voice.gain.gain.setValueAtTime(currentVolume, now);
     voice.gain.gain.linearRampToValueAtTime(0, now + duration);
     try { source.stop(now + duration); } catch {}
+  }
+
+  function fadeWinterTrainPassBys(seconds = 0.6) {
+    for (const [source, voice] of voices) {
+      if (voice.name?.startsWith('AMB_EXT_PS_Train_PassBy_')) fadeVoice(source, seconds);
+    }
   }
 
   function fadeMusic(seconds = 0.25) {
@@ -332,7 +347,7 @@
     if (!name || !winterExteriorBeds.has(name)) setWinterTrainEnabled(false);
     if (!name || !winterExteriorBeds.has(name)) setWinterAltitude(false, fade);
     if (!name) { stopLoop('ambience', fade); return; }
-    if (context?.state === 'running') startLoop('ambience', name, { bus: 'ambience', volume: 1, fade });
+    if (context?.state === 'running') startLoop('ambience', name, { bus: 'ambience', volume: ambienceVolume(name), fade });
     syncWinterTrainSchedule();
   }
 
@@ -347,19 +362,33 @@
     if (winterTrainTimer) return;
 
     const token = winterTrainScheduleToken;
-    const { minIntervalSeconds, maxIntervalSeconds } = winterTrainTiming;
-    const delaySeconds = minIntervalSeconds + Math.random() * (maxIntervalSeconds - minIntervalSeconds);
+    const { firstPassDelaySeconds, minIntervalSeconds, maxIntervalSeconds } = winterTrainTiming;
+    const delaySeconds = winterTrainFirstPassPending
+      ? firstPassDelaySeconds
+      : minIntervalSeconds + Math.random() * (maxIntervalSeconds - minIntervalSeconds);
     winterTrainTimer = window.setTimeout(() => {
       winterTrainTimer = 0;
       if (token !== winterTrainScheduleToken) return;
       if (!winterTrainEnabled || muted || document.hidden || !winterExteriorBeds.has(desiredAmbience)) return;
-      play(randomSfx('AMB_EXT_PS_Train_PassBy_', 6), { bus: 'ambience', volume: winterTrainTiming.volume });
+      winterTrainFirstPassPending = false;
+      const playbackToken = winterTrainScheduleToken;
+      play(randomSfx('AMB_EXT_PS_Train_PassBy_', 6), { bus: 'ambience', volume: winterTrainTiming.volume }).then(source => {
+        if (source && (playbackToken !== winterTrainScheduleToken || !winterTrainEnabled || !winterExteriorBeds.has(desiredAmbience))) {
+          fadeVoice(source, 0.6);
+        }
+      });
       syncWinterTrainSchedule();
     }, delaySeconds * 1000);
   }
 
   function setWinterTrainEnabled(enabled) {
-    winterTrainEnabled = Boolean(enabled);
+    const nextEnabled = Boolean(enabled);
+    if (nextEnabled && !winterTrainEnabled) winterTrainFirstPassPending = true;
+    if (!nextEnabled) {
+      winterTrainFirstPassPending = false;
+      fadeWinterTrainPassBys(0.6);
+    }
+    winterTrainEnabled = nextEnabled;
     if (winterTrainEnabled) preload(randomSfx('AMB_EXT_PS_Train_PassBy_', 6));
     syncWinterTrainSchedule();
   }
@@ -376,6 +405,10 @@
   }
 
   document.addEventListener('visibilitychange', syncWinterTrainSchedule);
+
+  window.addEventListener('junkyard-lamp-flicker', () => {
+    play('SFX_Lampost_Flicker_01', { volume: 1, rate: 0.94 + Math.random() * 0.12 });
+  });
 
   function startCar() {
     cancelCarStopCue();
@@ -463,7 +496,7 @@
     if (ctx && master) {
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(master.gain.gain.value, now);
+      master.gain.setValueAtTime(master.gain.value, now);
       master.gain.linearRampToValueAtTime(muted ? 0 : 1, now + 0.12);
     }
     const button = document.querySelector('#audio-toggle');
@@ -473,7 +506,7 @@
       button.textContent = muted ? 'Sound off' : 'Sound on';
     }
     if (!muted && ctx?.state === 'running') {
-      if (desiredAmbience && !loops.has('ambience')) startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: 1, fade: 1.1 });
+      if (desiredAmbience && !loops.has('ambience')) startLoop('ambience', desiredAmbience, { bus: 'ambience', volume: ambienceVolume(desiredAmbience), fade: 1.1 });
       if (winterAltitudeEnabled && !loops.has('winter-altitude')) startLoop('winter-altitude', 'AMB_EXT_Bed_Winter_Altitude_01', { bus: 'ambience', volume: 1, fade: 1.3 });
       if (engineState === 'idle' && !loops.has('engine-idle')) startLoop('engine-idle', 'SFX_Car_Idle_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8 });
       if (engineState === 'driving' && !loops.has('engine-drive')) startLoop('engine-drive', 'SFX_Car_Drive_Loop_01', { bus: 'sfx', volume: 1, fade: 0.8, rate: 0.95 });
@@ -523,11 +556,12 @@
 
   function clickSound(target) {
     if (target.closest('#close-guide')) return null;
-    if (target.closest('.souvenir')) return 'SFX_Pouch_Achievement_Select_01';
     if (target.closest('.station-popover.station-dialogue-popup [data-preview-close]')) {
       return null;
     }
-    if (target.closest('#close-detail, .station-popover-close')) return 'SFX_Button_Click_01';
+    if (target.closest('[data-action="detail-next"]')) return null;
+    if (target.closest('#close-detail')) return null;
+    if (target.closest('.station-popover-close')) return 'SFX_Button_Click_01';
     const rules = [
       ['#open-letter', 'SFX_Envelope_Select_01'],
       ['#fold-letter', 'SFX_Envelope_Close_01'],
@@ -560,6 +594,11 @@
   document.addEventListener('click', event => {
     const target = event.target.closest?.('button, a');
     if (!target || target.id === 'audio-toggle') return;
+    if (target.matches('.souvenir')) {
+      play('SFX_Pouch_Achievement_Select_01', { volume: 1 });
+      play('SFX_FieldNotes_Open_01', { volume: 1 });
+      return;
+    }
     const sound = clickSound(target);
     if (sound) play(sound, { volume: 1 });
   });

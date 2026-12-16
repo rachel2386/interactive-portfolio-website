@@ -230,7 +230,7 @@ async function revealKeepsake(p){
  const layer=document.createElement('div');layer.className='keepsake-reveal';
  layer.innerHTML=`<div class="keepsake-announcement" role="status"><small>NEW KEEPSAKE UNLOCKED</small><strong>${p.id==='behemoth'?'An antlered reminder':p.souvenir}</strong><p>Something to carry from here.</p></div><div class="keepsake-flight" aria-hidden="true">${icon(p.icon)}</div><button class="keepsake-continue">Continue →</button>`;
  document.body.append(layer);
- window.portfolioAudio?.play('MUS_Clue_Sting_03',{bus:'music',volume:1});
+ window.portfolioAudio?.play('MUS_Clue_Sting_03',{bus:'music',volume:0.7});
  const token={canceled:false,animations:[],cancel(){this.canceled=true;this.animations.forEach(a=>a.cancel());layer.remove();}};
  keepsakeReveal=token;
  token.promise=(async()=>{
@@ -333,13 +333,13 @@ function welcome(){
  $('#route-bar').insertBefore(guide,$('.dashboard-route'));
  $('#skip-journey').onclick=e=>e.stopPropagation();
  $('#open-letter').onclick=()=>{
-  if(!envelopeCluePlayed){envelopeCluePlayed=true;window.portfolioAudio?.play('MUS_Clue_Sting_01',{bus:'music',volume:1});}
+  if(!envelopeCluePlayed){envelopeCluePlayed=true;window.portfolioAudio?.play('MUS_Clue_Sting_01',{bus:'music',volume:0.7});}
   $('.glovebox-scene').classList.add('envelope-open');
   $('#welcome-letter').hidden=false;$('#open-letter').hidden=true;$('#open-letter').setAttribute('aria-expanded','true');
   $('#start-drive').hidden=true;guide.hidden=true;$('#fold-letter').focus({preventScroll:true});
  };
  $('#fold-letter').onclick=revealInvitation;
- $('#start-drive').onclick=()=>{window.portfolioAudio?.play('MUS_Clue_Sting_02',{bus:'music',volume:1});showRoutes();};renderProgress();
+ $('#start-drive').onclick=()=>{window.portfolioAudio?.play('MUS_Clue_Sting_02',{bus:'music',volume:0.7});showRoutes();};renderProgress();
 }
 function radio(status,message){$('#radio-status').textContent=status;$('#radio-line').textContent=message;}
 function showRoutes(){
@@ -347,7 +347,7 @@ function showRoutes(){
  stowGuide();
  cancelTravel();screen='routes';scene.sky(false);scene.depart?.();$('#journey').dataset.station='';$('#drive-note').hidden=true;
  radio('CROSSROADS','INDICATE YOUR NEXT TURN');
- window.portfolioAudio?.startCar();window.portfolioAudio?.setAmbience(exteriorAmbience(current));
+ window.portfolioAudio?.startCar();window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Forest_01',1.2);
  $('#journey-content').innerHTML='';
  renderProgress();showDirections();
 }
@@ -371,10 +371,10 @@ function travel(id,direction){
  if(mode!=='journey')setMode('journey');stowGuide();cancelTravel();const token=travelToken;
  itinerary.push(id);junctionOffset=0;
  // Keep the existing tunnel timing; the house only needs a brief final settle.
- departureId=current;const duration=['nothing','hotpot'].includes(id)?6900:9000;
+ departureId=current;const departureAmbienceFade=departureId===null?5:1.5;const duration=['nothing','hotpot'].includes(id)?6900:9000;
  screen='travel';current=p.id;$('#journey').dataset.station='';scene.travel?.(p.scene,duration,direction||'straight');$('#drive-note').hidden=true;radio('DRIVING','→ '+places[id].name);
  window.setTimeout(()=>{if(token===travelToken&&mode==='journey'&&screen==='travel')window.portfolioAudio?.arriveCar();},Math.max(0,duration-1500));
- window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience(null,1.5);window.setTimeout(()=>{if(token===travelToken&&mode==='journey'&&screen==='travel')window.portfolioAudio?.play(randomTravelMusic(),{bus:'music',volume:0,fadeIn:0});},500);
+ window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience(null,departureAmbienceFade);window.setTimeout(()=>{if(token===travelToken&&mode==='journey'&&screen==='travel')window.portfolioAudio?.play(randomTravelMusic(),{bus:'music',volume:0,fadeIn:0});},500);
  $('#route-bar').style.setProperty('--steer-duration','3.4s');
  $('#route-bar').dataset.turn=direction||'straight';moveRouteCar(id,motion?duration:0);
  $('#journey-content').innerHTML=`<div class="driving-caption"><span>${chapters[id].name} · ahead</span><button class="text-button" data-arrive="${id}">Skip drive →</button></div>`;
@@ -434,7 +434,7 @@ function openProject(id){
  dialog.showModal();dialog.scrollTop=0;document.body.style.overflow='hidden';$('#close-detail').focus();
 }
 function closeProject(){dialog.close();}
-dialog.addEventListener('close',()=>{document.body.style.overflow='';$('#detail-body').innerHTML='';window.portfolioStations?.closePreview?.();if(lastFocus?.isConnected&&!lastFocus.closest('[hidden]'))lastFocus.focus({preventScroll:true});else if(mode==='journey')focusContent();else $('#journey-view').focus();showDirections();});
+dialog.addEventListener('close',()=>{window.portfolioAudio?.play('SFX_FieldNotes_Close_01',{volume:1});document.body.style.overflow='';$('#detail-body').innerHTML='';window.portfolioStations?.closePreview?.();if(lastFocus?.isConnected&&!lastFocus.closest('[hidden]'))lastFocus.focus({preventScroll:true});else if(mode==='journey')focusContent();else $('#journey-view').focus();showDirections();});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeProject();}});
 $('#close-detail').onclick=closeProject;
 $('#home').onclick=()=>{setMode('journey');welcome();focusContent();};

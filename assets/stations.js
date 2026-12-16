@@ -633,12 +633,50 @@
     const lever = root.querySelector('[data-yard-shuffle]');
     const objects = root.querySelector('[data-yard-objects]');
     const status = root.querySelector('[data-yard-status]');
+    const lampLight = closeup.querySelector('.yard-lamp-light');
     const catalog = window.experimentCatalog ?? ['plant', 'secretbase'].map(id => ({ id, ...previews[id] }));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let deck = [];
     let lastBatch = [];
     let pullTimer;
+    let lampFlickerTimers = [];
     lever.hidden = catalog.length <= yardSlots.length;
+
+    window.portfolioAudio?.preload?.('SFX_Lampost_Flicker_01');
+
+    function clearLampFlickerTimers() {
+      lampFlickerTimers.forEach(timer => window.clearTimeout(timer));
+      lampFlickerTimers = [];
+    }
+
+    function scheduleLampFlickerSounds() {
+      clearLampFlickerTimers();
+      const animationDuration = getComputedStyle(lampLight).animationDuration;
+      const durationSeconds = parseFloat(animationDuration) * (animationDuration.endsWith('ms') ? 0.001 : 1);
+      if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
+
+      for (const pulse of [{ start: 0.161 }, { start: 0.641 }]) {
+        let timer;
+        timer = window.setTimeout(() => {
+          lampFlickerTimers = lampFlickerTimers.filter(activeTimer => activeTimer !== timer);
+          if (closeup.hidden || !root.isConnected) return;
+          window.dispatchEvent(new CustomEvent('junkyard-lamp-flicker'));
+        }, durationSeconds * pulse.start * 1000);
+        lampFlickerTimers.push(timer);
+      }
+    }
+
+    function onLampAnimation(event) {
+      if (event.animationName === 'yard-lamp-flicker') scheduleLampFlickerSounds();
+    }
+
+    function onLampAnimationCancel(event) {
+      if (event.animationName === 'yard-lamp-flicker') clearLampFlickerTimers();
+    }
+
+    lampLight.addEventListener('animationstart', onLampAnimation);
+    lampLight.addEventListener('animationiteration', onLampAnimation);
+    lampLight.addEventListener('animationcancel', onLampAnimationCancel);
 
     function shuffleDeck(recentCards) {
       const cards = [...catalog];
@@ -738,6 +776,10 @@
       pause() { if (pullTimer) finishPull(); },
       destroy() {
         clearTimeout(pullTimer);
+        clearLampFlickerTimers();
+        lampLight.removeEventListener('animationstart', onLampAnimation);
+        lampLight.removeEventListener('animationiteration', onLampAnimation);
+        lampLight.removeEventListener('animationcancel', onLampAnimationCancel);
       }
     };
   }
