@@ -393,7 +393,7 @@ function gallery(){
  if(skyCommitted||visited.size!==projects.length)return;
  if(returnToCar(gallery))return;
  skyCommitted=true;itinerary.push('sky');
- window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Outro_01',1.2);window.portfolioAudio?.play('MUS_Outro_01',{bus:'music',volume:1,fadeIn:5});
+ window.portfolioAudio?.fadeMusic(.25);window.portfolioAudio?.departCar();window.portfolioAudio?.setAmbience('AMB_EXT_Bed_Outro_01',5);window.portfolioAudio?.play('MUS_Outro_01',{bus:'music',volume:1,fadeIn:5});
  $('#journey').dataset.station='';radio('CLIMBING','THE SKY ROAD');
  if(mode!=='journey')setMode('journey');setCabin(true);cancelTravel();screen='flying';$('#journey').classList.add('flying');$('#drive-note').hidden=true;renderProgress();moveRouteCar('sky',motion?22000:0);
  scene.fly?.(motion?22000:0);
